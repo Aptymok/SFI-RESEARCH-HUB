@@ -2,6 +2,10 @@
 
 This repository is the governed research workspace for the System Friction Institute. It is not a claim that System Friction Theory (SFT) is validated.
 
+## Current public research catalogue
+
+Start with [the public research catalogue](00_REGISTRY/PUBLIC_RESEARCH_CATALOGUE.md) for scientific workstreams, candidate publications and bounded experimental receipts. Its [structured record](00_REGISTRY/PUBLIC_RESEARCH_CATALOGUE.json) is byte-identical to the SFI public catalogue. This is not a replacement for the registered historical scientific state.
+
 ## Read this repository in this order
 
 1. `STATUS.md` — current epistemic state of every research object.

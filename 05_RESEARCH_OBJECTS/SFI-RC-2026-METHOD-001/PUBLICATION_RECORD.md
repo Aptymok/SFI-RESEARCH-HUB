@@ -6,7 +6,7 @@
 **Research object:** `SFI-RC-2026-METHOD-001`  
 **First publication:** 16 November 2026  
 **Class:** methodological working paper / author-approved / **not peer reviewed**  
-**DOI supplied by the author (20 November 2026):** [10.5281/zenodo.24298387](https://doi.org/10.5281/zenodo.24298387) · **DECLARED / independent resolver metadata NOT_OBSERVED in this reconciliation**  
+**DOI:** [10.5281/zenodo.24298387](https://doi.org/10.5281/zenodo.24298387) · [DataCite registration](https://api.datacite.org/dois/10.5281/zenodo.24298387) verified 27 December 2026 (findable).
 **Study result:** falsifiable reporting framework, with four untested hypotheses and bounded documentary illustrations.
 
 ## Full article and verifiable identity
@@ -33,7 +33,7 @@ The internal Method Lab event ledger is the source of truth for continuing exper
 
 ### Zenodo DOI evidence boundary
 
-The founder supplied the Zenodo DOI above for this research object. At the time of this reconciliation, a direct read of the Zenodo and DataCite record was unavailable to the operator. Thus the DOI is recorded as **author-supplied bibliographic metadata**, not an independently observed cross-check of the deposited title, files, version, or checksum. The independently readable GitHub package and article remain distinct public artifacts. A DOI is not peer review, external evaluation, adoption, or empirical RETURN.
+The original reconciliation could not read the external record. On 27 December 2026, DataCite returned a findable record matching title, author, ORCID, institutional affiliation, publisher Zenodo, issued date 16 November 2026 and CC BY 4.0. Zenodo file bytes were not independently retrievable in this check; identity with the GitHub PDF is therefore unverified. The original package and PDF are unchanged. A DOI is not peer review, external evaluation, adoption, or empirical RETURN.
 
 ## License and rights
 

@@ -5,6 +5,8 @@ Canonical research infrastructure for the System Friction Institute research pro
 **New reader:** start with [`START_HERE.md`](START_HERE.md).  
 **Current epistemic state:** see [`STATUS.md`](STATUS.md).  
 **Reproduce available engineering checks:** see [`REPRODUCE.md`](REPRODUCE.md).  
+**Current public research and editorial catalogue:** see [the catalogue](00_REGISTRY/PUBLIC_RESEARCH_CATALOGUE.md) and [machine-readable registry](00_REGISTRY/PUBLIC_RESEARCH_CATALOGUE.json). The catalogue reconciles public research objects, evidence records, and candidate/future manuscript outputs; the historical registry remains unchanged.
+
 **Hypotheses and falsifiers:** see [`00_REGISTRY/HYPOTHESIS_LEDGER.csv`](00_REGISTRY/HYPOTHESIS_LEDGER.csv).
 
 > This repository documents a research process. Presence in GitHub or Zenodo does not imply that a hypothesis or System Friction Theory has been empirically validated.
