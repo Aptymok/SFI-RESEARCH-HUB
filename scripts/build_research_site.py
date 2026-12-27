@@ -20,6 +20,8 @@ import subprocess
 import tempfile
 from urllib.parse import quote, unquote, urlsplit
 
+from sync_research_hub import authorized_versions, REQUIRED_11, PUBLICATION_RECEIPT, EDITORIAL_FILE
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT/'site'
 REGISTRY = ROOT/'00_REGISTRY'
@@ -67,7 +69,7 @@ def current_commit():
     except (OSError,subprocess.CalledProcessError):
         return None
 
-def public_files(explicit_files):
+def public_files(explicit_files, authorized_paths=frozenset()):
     paths=[]
     for base in sorted(PUBLIC_ROOTS):
         d=ROOT/base
@@ -76,6 +78,11 @@ def public_files(explicit_files):
             rel=p.relative_to(ROOT)
             if not p.is_file() or p.is_symlink(): continue
             if any(part.startswith('.') or part.lower() in {x.lower() for x in BLOCKED} for part in rel.parts): continue
+            # Every file under a versioned transport directory must be explicitly
+            # admitted by the exact authorized package verifier, never recursive copy.
+            if len(rel.parts)>=3 and rel.parts[0] in {'05_RESEARCH_OBJECTS','05_AUDITS'} and rel.parts[2]=='versions':
+                if rel.as_posix() in authorized_paths:paths.append(rel.as_posix())
+                continue
             if p.suffix.lower()=='.pdf' and rel.as_posix() not in explicit_files: continue
             if p.suffix.lower() in PUBLIC_EXT and (p.stat().st_size<=50*1024*1024 or rel.as_posix() in explicit_files):
                 paths.append(rel.as_posix())
@@ -117,6 +124,18 @@ class Builder:
         self.raw=(REGISTRY/'PUBLIC_RESEARCH_CATALOGUE.json').read_bytes()
         self.cat=json.loads(self.raw)
         self.objects={x['id']:x for x in self.cat['research_objects']}
+        # Merge only the presentation view, never rewrite the shared canonical
+        # catalogue bytes or frozen hypotheses. Same object identity, version history.
+        self.versions={}
+        self.authorized_paths=set()
+        for directory,manifest,receipt in authorized_versions(ROOT):
+            obj=manifest['object'];oid=obj['objectId']
+            self.versions.setdefault(oid,[]).append((directory,manifest,receipt))
+            for name in (*REQUIRED_11,PUBLICATION_RECEIPT):self.authorized_paths.add(directory+'/'+name)
+        for oid,versions in self.versions.items():
+            directory,manifest,receipt=versions[-1];obj=manifest['object']
+            if oid not in self.objects:
+                self.objects[oid]={'id':oid,'title':obj['title'],'record_type':'Authorized Method Lab public derivative','scientific_state':obj['epistemicState'],'source_version':obj['version'],'registered_at':receipt['authorizedAt'][:10],'summary':obj['summary'],'claim_boundary':' · '.join(obj['limitations']),'sources':[]}
         self.outputs={x['id']:x for x in self.cat['editorial_outputs']}
         self.evidence={x['id']:x for x in self.cat['related_evidence_records']}
         self.ledger=list(csv.DictReader((REGISTRY/'HYPOTHESIS_LEDGER.csv').open(encoding='utf-8',newline='')))
@@ -158,7 +177,8 @@ class Builder:
                     raise ValueError('Conflicting public document identity: '+path)
                 self.explicit_bytes[path]=raw
                 self.explicit_files.add(path)
-        self.paths=sorted(set(public_files(self.explicit_files))|set(self.explicit_bytes))
+        self.paths=sorted(set(public_files(self.explicit_files,self.authorized_paths))|set(self.explicit_bytes))
+        if self.authorized_paths-set(self.paths):raise ValueError('Verified version file excluded from public build')
         if self.explicit_files-set(self.paths):
             raise ValueError('Explicit document path excluded from public build: '+str(self.explicit_files-set(self.paths)))
         self.files={}
@@ -281,7 +301,12 @@ class Builder:
             if '00_REGISTRY/HYPOTHESIS_LEDGER.csv' in self.files:
                 local_links.append(link(source_url('00_REGISTRY/HYPOTHESIS_LEDGER.csv'),'Exact hypothesis ledger →'))
             local_links.append(link('/evidence/','Related public evidence →'))
-        counts=[(len(self.files),'Public source files'),(len(self.objects),'Research objects'),(len(self.evidence),'Evidence records'),(len(self.outputs),'Editorial records'),(len(self.ledger),'Hypothesis ledger entries'),(len(self.public_docs),'Public document records')]
+        if route.startswith('/objects/'):
+            oid=route.removeprefix('/objects/').strip('/')
+            if oid in self.versions:
+                directory,manifest,receipt=self.versions[oid][-1]
+                local_links.extend([link(source_url(directory+'/manifest.json'),'Latest authorized manifest →'),link(source_url(directory+'/'+PUBLICATION_RECEIPT),'Exact authorization receipt →'),link(source_url(directory+'/'+EDITORIAL_FILE),'Original Reality Passport →')])
+        counts=[(len(self.files),'Public source files'),(len(self.objects),'Research objects'),(len(self.evidence),'Evidence records'),(len(self.outputs),'Editorial records'),(len(self.ledger),'Hypothesis ledger entries'),(len(self.public_docs),'Public document records')]+([(sum(len(v) for v in self.versions.values()),'Authorized public versions')] if self.versions else [])
         globals_=[link('/data/public-research-catalogue.json','Canonical public catalogue ↗'),link('/archive/','Search the source archive →'),link('/program/','Research program →'),link('/evidence/','Evidence and evaluation →'),link('/citation/','Citation and governance →'),external('https://github.com/'+HUB,'Research Hub on GitHub ↗')]
         if 'GOVERNANCE.md' in self.files:globals_.append(link(source_url('GOVERNANCE.md'),'Research governance source →'))
         context='<details open><summary>Record context</summary><h3>'+E(title)+'</h3><p>'+E(boundary)+'</p></details>'
@@ -294,7 +319,7 @@ class Builder:
         return '<nav class="research-shortcuts" aria-label="Research tools"><button type="button" data-sources-trigger aria-label="Open source context" aria-controls="source-context-panel" aria-expanded="false" title="Source context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="8" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="18" r="1.5" fill="currentColor"/></svg></button><a href="/archive/#archive-query" aria-label="Search public archive" title="Search archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></svg></a><a href="'+E(context)+'" aria-label="Citation or Reality Passport" title="Citation / Reality Passport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg></a></nav>'
     def status_footer(self):
         clocks=''.join('<span class="status-clock"><b>'+label+'</b> <time data-hub-clock="'+key+'">—</time></span>' for label,key in [('NYC','America/New_York'),('UTC','UTC'),('LOCAL','local')])
-        return '<footer class="hub-statusbar" role="contentinfo" aria-label="Public catalogue status and reference clocks"><div class="shell status-inner"><div class="status-clocks" aria-label="Live reference clocks">'+clocks+'</div><a class="status-catalogue" href="/data/public-research-catalogue.json"><span>PUBLIC RESEARCH CATALOGUE</span><span> · '+E(self.cat['as_of'])+' · '+str(len(self.objects))+' OBJECTS / '+str(len(self.evidence))+' EVIDENCE</span></a></div></footer>'
+        return '<footer class="hub-statusbar" role="contentinfo" aria-label="Public catalogue status and reference clocks"><div class="shell status-inner"><div class="status-clocks" aria-label="Live reference clocks">'+clocks+'</div><a class="status-catalogue" href="/data/public-research-catalogue.json"><span>PUBLIC RESEARCH CATALOGUE</span><span> · '+E(self.cat['as_of'])+' · '+str(len(self.cat['research_objects']))+' OBJECTS / '+str(len(self.evidence))+' EVIDENCE'+(' · '+str(sum(len(v) for v in self.versions.values()))+' AUTHORIZED VERSIONS' if self.versions else '')+'</span></a></div></footer>'
     def page(self,route,title,body,desc='',extra='',index=True):
         path='index.html' if route=='/' else route.strip('/')+'/index.html'
         canonical=CANONICAL+route
@@ -322,6 +347,34 @@ class Builder:
             available=[(k.replace('_',' ').capitalize(),v) for k,v in data.items() if k in {'status','state','registration_state','registered_at','visibility','version','authority','scope','disclosure','epistemic_class','record_class','verification','object_id','record_version','meaning'} and isinstance(v,(str,int,float,bool))]
             return '<h3>Method Lab registration</h3>'+facts(available) if available else ''
         return ''
+    def authorized_version_history(self,oid):
+        versions=self.versions.get(oid,[])
+        if not versions:return ''
+        output='<section class="methodology-registry authorized-version-history" id="authorized-versions"><h2>Authorized public versions</h2><p>Institutional authorization is distinct from scientific validity. The most recently authorized public version is shown first; previous bytes, negative and inconclusive findings are retained.</p>'
+        for index,(directory,manifest,receipt) in enumerate(reversed(versions)):
+            o=manifest['object'];exp=o.get('experiment')
+            output+='<details'+(' open' if index==0 else '')+'><summary>'+E(o['version'])+' · '+E(receipt['authorizedAt'])+' · '+E(o['state'])+'</summary>'
+            output+=facts([('Object version',o['version']),('Source snapshot',manifest['generatedAt']),('Authorized at',receipt['authorizedAt']),('Scientific state',o['epistemicState']),('Recorded result state',o['state']),('RETURN state',o['returnState']),('Captured publication state',o['publicationState']),('Public summary',o['summary']),('Package hash',receipt['packageHash']),('Authorization event hash',receipt['authorizationEventHash']),('Verification boundary','Hash-bound SFI ledger receipt; not an independent signature or empirical certification.')])
+            output+='<h3>Protocol</h3><p>'+E(exp['protocol'] if exp and exp['protocol'] else 'MISSING — no explicitly authorized public protocol description in this version.')+'</p>'
+            output+='<h3>Hypotheses and falsification</h3>'
+            if exp and exp['hypotheses']:
+                for h in exp['hypotheses']:output+=facts([('Hypothesis',h['id']),('Statement',h['statement']),('Falsifier',h['falsifier'])])
+            else:output+='<p>MISSING — no explicitly authorized public hypothesis description in this version.</p>'
+            output+='<h3>Datasets and source scope</h3>'
+            if exp and exp['datasets']:
+                for d in exp['datasets']:
+                    output+=facts([('Dataset',d['title']),('Identity/version',d['identity']),('Public scope',d['scope'])])
+                    if d.get('sourceUrl'):output+='<p>'+external(d['sourceUrl'],'Declared public source')+'</p>'
+            else:output+='<p>MISSING — no explicitly authorized dataset description in this version.</p>'
+            output+='<h3>Results, negatives and limitations</h3>'
+            if o['findings']:
+                for f in o['findings']:output+=facts([('Finding',f['id']+' · '+f['title']),('Epistemic state',f['state']),('Statement',f['summary'])])
+            else:output+='<p>No public finding registered in this snapshot.</p>'
+            if o['metrics']:output+=facts(list(o['metrics'].items()))
+            output+='<ul>'+''.join('<li>'+E(x)+'</li>' for x in o['limitations'])+'</ul>'
+            output+='<h3>Exact published package and Reality Passport</h3>'+detail_links([link(source_url(directory+'/'+name),name+' →') for name in (*REQUIRED_11,PUBLICATION_RECEIPT)])
+            output+='</details>'
+        return output+'</section>'
     def research(self):
         # Program dates remain provenance-specific, not invented start/end dates.
         rows=[]
@@ -339,11 +392,12 @@ class Builder:
             out=[x for x in self.outputs.values() if oid in x['depends_on_research_objects']]
             body=facts([('Scientific state',state(o['scientific_state'])),('Source version',o.get('source_version')),('Record class',o.get('record_type')),('Claim boundary',o['claim_boundary'])])
             body+=self.registration(o)
+            body+=self.authorized_version_history(oid)
             if o.get('summary'):body+=f'<p>{E(o["summary"])}</p>'
             if oid=='SFI-RC-2026-METHOD-001': body+=link('/publications/reality-chain/','Read full article →','btn gold')
             body+='<h2>Source records</h2>'+self.source_links(o.get('sources',[]))
             # Documents deposited under an existing object folder become visible inside its own dossier.
-            local_files=[p for p in self.files if p.startswith('05_RESEARCH_OBJECTS/'+oid+'/')]
+            local_files=[p for p in self.files if p.startswith('05_RESEARCH_OBJECTS/'+oid+'/') and p not in self.authorized_paths]
             published=[d for d in self.public_docs.values() if oid in d.get('related_research_objects',[])]
             if published: body+='<h2>Public research documents</h2>'+detail_links([link(public_doc_url(d['id']),d['title']+' →') for d in published])
             if local_files: body+='<h2>Public package documents</h2>'+detail_links([link(source_url(p),self.files[p]['title']+' →') for p in local_files])
@@ -455,11 +509,11 @@ class Builder:
         self.page('/archive/','Source archive',content('Research library','Source archive.','Search full public source text, exact paths, scientific identifiers, acronym aliases, datasets and analyses. No private ledger is indexed.','<div class="toolbar"><input class="input" id="archive-query" type="search" placeholder="Search title, acronym, dataset, path or source text" aria-label="Search source archive"><select id="archive-kind" aria-label="Source type"><option value="">All records</option>'+''.join(f'<option>{E(x)}</option>' for x in sorted({r['repository'] for r in self.archive}))+'</select></div><p id="archive-status" class="archive-status" aria-live="polite">'+str(len(self.archive))+' public records</p><div id="archive-list">'+rows+'</div>'))
     def pages(self):
         home=self.fragment('home')
-        nums=[(len(self.objects),'Public research lines & objects','Publicly attributable catalogue'),(len(self.outputs),'Editorial outputs','Existing, candidate and future'),(len(self.ledger),'Hypothesis ledger entries','Includes counter-hypotheses'),(len(self.evidence),'Public evidence records','Results, methods & limitations')]
+        nums=[(len(self.objects),'Public research lines & objects','Public catalogue + authorized package identities'),(len(self.outputs),'Editorial outputs','Existing, candidate and future'),(len(self.ledger),'Hypothesis ledger entries','Includes counter-hypotheses'),(len(self.evidence),'Public evidence records','Results, methods & limitations')]
         stats='<section class="stats" id="public-record" aria-label="Public catalogue counts"><div class="shell stat-grid">'+''.join(f'<div class="stat"><strong>{n:02}</strong><small>{E(a)}</small><span>{E(b)}</span></div>' for n,a,b in nums)+'</div></section>'
         if '<!--PUBLIC_CATALOGUE_STATS-->' not in home: raise ValueError('Missing public catalogue insertion marker')
         home=home.replace('<!--PUBLIC_CATALOGUE_STATS-->',stats)
-        home=re.sub(r'<div class="snapshot">.*?</div></div>','<div class="snapshot"><div class="shell"><span>PUBLIC RESEARCH CATALOGUE · '+E(self.cat['as_of'])+'</span><span>'+link('/data/public-research-catalogue.json','Machine-readable record ↗')+'</span></div></div>',home,count=1,flags=re.S)
+        home=re.sub(r'<div class="snapshot">.*?</div></div>','<div class="snapshot"><div class="shell"><span>PUBLIC RESEARCH CATALOGUE · '+E(self.cat['as_of'])+'</span><span>'+link('/data/public-research-catalogue.json','Canonical record ↗')+' · '+link('/data/authorized-publication-index.json','Authorized versions ↗')+'</span></div></div>',home,count=1,flags=re.S)
         home=home.replace("The Institute's public research compendium","The public research compendium of SFI Method Lab")
         self.page('/','Research Hub',home,'Public scholarly record of System Friction Institute Method Lab.')
         methodology=self.fragment('methodology')
@@ -487,10 +541,11 @@ class Builder:
         self.write('icon.svg',(SITE/'assets/sfi-icon.svg').read_bytes())
         self.materialize()
         self.write('data/public-research-catalogue.json',self.raw)
+        self.json('data/authorized-publication-index.json',{'schema':'SFI-HUB-AUTHORIZED-PUBLICATION-INDEX-1.0','canonical_catalogue_sha256':sha256(self.raw).hexdigest(),'verification':'EXACT_REPOSITORY_BUILD_BYTES_VERIFIED; not independent scientific validation or remote deployment evidence.','versions':[{'objectId':oid,'version':manifest['object']['version'],'packageHash':receipt['packageHash'],'receiptHash':receipt['receiptHash'],'authorizedAt':receipt['authorizedAt'],'target':directory,'objectUrl':CANONICAL+object_url(oid)} for oid,versions in sorted(self.versions.items()) for directory,manifest,receipt in versions]})
         self.pages()
         self.write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+CANONICAL+'/sitemap.xml\n')
         self.write('llms.txt','# System Friction Institute — Research Hub\n\n> The public scholarly face of SFI Method Lab, not a second institution. Read the catalogue and exact sources before interpreting results or proposing research.\n\n- [Machine-readable catalogue]('+CANONICAL+'/data/public-research-catalogue.json)\n- [Research program]('+CANONICAL+'/program/)\n- [Methodology]('+CANONICAL+'/methodology/)\n- [Hypothesis ledger]('+CANONICAL+'/hypotheses/)\n- [Evidence]('+CANONICAL+'/evidence/)\n- [Archive]('+CANONICAL+'/archive/)\n- [Publications]('+CANONICAL+'/publications/)\n- [Research and AI access]('+CANONICAL+'/agents/)\n- [SFI institutional instructions](https://systemfriction.org/llms-full.txt)\n- [SFI live capability manifest](https://systemfriction.org/api/external/v1/manifest)\n\n## Boundary\nA related record is not formal hypothesis adjudication. Read the claim boundary of each result. Public research access gives no operational permissions, authority, private data, or ability to promote a scientific claim. Institutional Method Lab and its evidence/authority procedures remain authoritative.\n')
-        self.json('ai-index.json',{'institution':'System Friction Institute','surface':'Public Research Hub / Method Lab','catalogue':CANONICAL+'/data/public-research-catalogue.json','catalogue_sha256':sha256(self.raw).hexdigest(),'as_of':self.cat['as_of'],'methodology':CANONICAL+'/methodology/','research_program':CANONICAL+'/program/','hypotheses':CANONICAL+'/hypotheses/','evidence':CANONICAL+'/evidence/','archive':CANONICAL+'/archive/','publications':CANONICAL+'/publications/','institutional_ai_index':'https://systemfriction.org/ai-index.json','institutional_mcp_manifest':'https://systemfriction.org/api/external/v1/manifest','boundary':'Public context is not operational authority, scientific promotion or access to private records.'})
+        self.json('ai-index.json',{'institution':'System Friction Institute','surface':'Public Research Hub / Method Lab','catalogue':CANONICAL+'/data/public-research-catalogue.json','catalogue_sha256':sha256(self.raw).hexdigest(),'authorized_publication_index':CANONICAL+'/data/authorized-publication-index.json','as_of':self.cat['as_of'],'methodology':CANONICAL+'/methodology/','research_program':CANONICAL+'/program/','hypotheses':CANONICAL+'/hypotheses/','evidence':CANONICAL+'/evidence/','archive':CANONICAL+'/archive/','publications':CANONICAL+'/publications/','institutional_ai_index':'https://systemfriction.org/ai-index.json','institutional_mcp_manifest':'https://systemfriction.org/api/external/v1/manifest','boundary':'Public context is not operational authority, scientific promotion or access to private records.'})
         self.write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+E(CANONICAL+r)+'</loc></url>' for r in self.routes)+'</urlset>')
         self.page('/404/','Page not found',content('Research Hub','This record was not found.','Locate the versioned source through the archive.',link('/archive/','Search archive →','btn')),index=False)
         self.write('404.html',(self.out/'404/index.html').read_bytes())
