@@ -1,0 +1,177 @@
+{
+  "abstract": {
+    "title": "Claim boundary",
+    "text": "The object specifies a falsifiable reporting method. The three documentary illustrations do not establish predictive superiority, universal identity or independent comparative benefit.",
+    "where": "PDF p. 3 · Abstract",
+    "links": [
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/PUBLICATION_RECORD.md",
+        "Publication record"
+      ],
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/manifest.json",
+        "Research package manifest"
+      ]
+    ]
+  },
+  "map": {
+    "title": "Declared reporting schema",
+    "text": "Figure 1 records the proposed sequence and epistemic states. It is not a causal model or completed experiment.",
+    "where": "PDF p. 2 · Figure 1",
+    "links": [
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/Reality_Chain.pdf",
+        "Original figure and reader map"
+      ]
+    ]
+  },
+  "intro": {
+    "title": "Research question, not a result",
+    "text": "What was known, inferred, authorized, executed and subsequently observed? The manuscript distinguishes the question from a comparative trial that has not occurred.",
+    "where": "PDF p. 3 · §1",
+    "links": [
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/THREATS_TO_VALIDITY.md",
+        "Threats to validity"
+      ]
+    ]
+  },
+  "background": {
+    "title": "External antecedents",
+    "text": "NIST AI RMF and W3C PROV-O are foundations for risk management and provenance. The paper does not claim that these sources endorse SFI.",
+    "where": "PDF p. 3 · §2 · Refs. [4–5]",
+    "external": [
+      [
+        "https://doi.org/10.6028/NIST.AI.100-1",
+        "NIST AI RMF [4]"
+      ],
+      [
+        "https://www.w3.org/TR/prov-o/",
+        "W3C PROV-O [5]"
+      ]
+    ]
+  },
+  "chain": {
+    "title": "Typed evidence chain",
+    "text": "Keep event, observation and institutional recognition dates separate. Authority is a bounded permission, not execution; later outcome evidence (RETURN) must be tied to a source or marked not observed.",
+    "where": "PDF pp. 3–4 · §3 / Table 1",
+    "links": [
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/PUBLIC_TRACE.md",
+        "Public trace"
+      ],
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/manifest.json",
+        "Manifest"
+      ]
+    ]
+  },
+  "hypotheses": {
+    "title": "Four prospective candidates",
+    "text": "H1 reconstructibility; H2 temporal integrity; H3 correction; H4 distributed continuity. Equivalent or worse performance is a legitimate falsifying result. No independent matched trial is recorded.",
+    "where": "PDF pp. 4–5 · §4",
+    "links": [
+      [
+        "06_EVALUATIONS/SFI-RC-H1-001/INDEPENDENT_TRIAL_PROTOCOL.md",
+        "Independent H1 study protocol"
+      ]
+    ]
+  },
+  "evaluation": {
+    "title": "Comparative study not executed",
+    "text": "A fair comparison must hold information and time budgets constant, define correct reconstruction, include independently scored abstentions, and prevent retrospective leakage. The existing self-test is a separate deterministic software check.",
+    "where": "PDF p. 5 · §5",
+    "links": [
+      [
+        "06_EVALUATIONS/SFI-RC-H1-001/INDEPENDENT_TRIAL_PROTOCOL.md",
+        "Trial protocol"
+      ],
+      [
+        "06_EVALUATIONS/SFI-RC-H1-001/results.json",
+        "Documentary self-test results"
+      ]
+    ]
+  },
+  "observations": {
+    "title": "Documentary case limits",
+    "text": "Internal primary records for cases A and B are not redistributed. Knight Capital has a public derivative and official source vintages; it is not a blind forecast or independent empirical replication.",
+    "where": "PDF pp. 5–6 · §6",
+    "links": [
+      [
+        "05_RESEARCH_OBJECTS/SFI-KNIGHT-2012-TRIPLE-RESEARCH-001/README.md",
+        "Knight public package"
+      ],
+      [
+        "05_RESEARCH_OBJECTS/SFI-KNIGHT-2012-TRIPLE-RESEARCH-001/PROVENANCE.md",
+        "Source provenance"
+      ],
+      [
+        "06_EVALUATIONS/SFI-RC-H1-001/claim_registry.json",
+        "Dated claim registry"
+      ]
+    ]
+  },
+  "limits": {
+    "title": "Historical inventory, not growth metric",
+    "text": "Counts of Method Lab objects are dated inventory snapshots. They do not establish scientific productivity, validation or causal effects.",
+    "where": "PDF p. 6 · §7",
+    "links": [
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/THREATS_TO_VALIDITY.md",
+        "Limitations"
+      ],
+      [
+        "REPORTING/OBJECT_INDEX.md",
+        "Public package inventory"
+      ]
+    ]
+  },
+  "discussion": {
+    "title": "What the Reality Passport is",
+    "text": "A compact reader-facing projection of source-level structured records, not the sole repository of evidence or certification. The manuscript itself describes the role of marginal annotations.",
+    "where": "PDF pp. 6–7 · §8",
+    "links": [
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/PUBLICATION_RECORD.md",
+        "Technical record"
+      ]
+    ]
+  },
+  "conclusion": {
+    "title": "A falsifiable specification",
+    "text": "The claim remains bounded: independent evaluation is necessary before asserting superiority over an equally provisioned conventional audit workflow.",
+    "where": "PDF p. 7 · §9",
+    "links": [
+      [
+        "06_EVALUATIONS/SFI-RC-H1-001/INDEPENDENT_TRIAL_PROTOCOL.md",
+        "Comparative protocol"
+      ]
+    ]
+  },
+  "declarations": {
+    "title": "Bibliographic reconciliation",
+    "text": "DataCite now registers the DOI of this working paper under the exact title and author. The repository PDF identity is separately recorded; the bytes of the Zenodo deposit have not been compared.",
+    "where": "PDF p. 7 + DataCite record",
+    "external": [
+      [
+        "https://doi.org/10.5281/zenodo.24298387",
+        "Zenodo DOI"
+      ],
+      [
+        "https://api.datacite.org/dois/10.5281/zenodo.24298387",
+        "DataCite metadata"
+      ]
+    ]
+  },
+  "references": {
+    "title": "Inspect the source, not just the citation",
+    "text": "References are antecedents and evidence sources. A citation does not establish endorsement or validate the paper’s hypotheses.",
+    "where": "PDF p. 7 · Reference list",
+    "links": [
+      [
+        "05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/PROVENANCE.md",
+        "Package provenance"
+      ]
+    ]
+  }
+}

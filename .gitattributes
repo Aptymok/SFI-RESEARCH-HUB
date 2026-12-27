@@ -1,0 +1,4 @@
+# Preserve original public PDF and split archive bytes.
+*.pdf -text -diff
+*.pdf.part* -text -diff
+*.woff -text -diff

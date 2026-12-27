@@ -42,3 +42,6 @@ local_results/
 
 # Generated anonymous review packages
 04_CHI_2027/anonymous_export/*.zip
+
+# Generated Research Hub static site
+/dist/

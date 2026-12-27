@@ -1,0 +1,50 @@
+# Research Hub static website
+
+Public domain: https://research.systemfriction.org/. This is the public research
+surface of **System Friction Institute Method Lab**, not a second institution.
+It is independent of the institutional application and does not write to Method Lab.
+
+## Build and verify
+
+From the repository root (Python 3.10+ standard library; no packages or API credentials):
+
+```sh
+python3 scripts/test_research_site.py
+python3 scripts/sync_research_hub.py --check
+python3 scripts/build_research_site.py
+python3 -m http.server --directory dist 8000
+```
+
+Vercel static project settings: Framework preset **Other**, root directory repository
+root, build command `python3 scripts/build_research_site.py`, output directory
+`dist`, no runtime credential requirements. `vercel.json` records the build and
+static response headers. The production domain is separately attached to this
+Hub project, never the SFI operational project.
+
+The generator reads the exact `00_REGISTRY/PUBLIC_RESEARCH_CATALOGUE.json` and
+`HYPOTHESIS_LEDGER.csv` at build time. Build output has distinct crawlable routes:
+`/`, `/methodology/`, `/program/`, `/publications/`, `/hypotheses/`,
+`/evidence/`, `/archive/`, `/citation/`, `/agents/`, exact object IDs in
+`/objects/{id}/`, evidence and editorial IDs under their corresponding sections,
+and the published Reality Chain HTML reader, `/publications/reality-chain/`.
+`/data/public-research-catalogue.json` preserves exact catalogue bytes;
+`/ai-index.json`, `/llms.txt`, `/sitemap.xml` and `/robots.txt` support discovery.
+The public archive reads searchable current source text and pinned source references.
+
+Only scoped existing public scholarly directories and explicitly catalogued public
+PDF files are generated. The already public Reality Chain PDF is retained.
+Documents listed under `public_documents` must match exact bytes/SHA-256.
+If a PDF uses explicitly declared ordered `.part01`, `.part02` transport, the
+builder verifies each part and the final full PDF, and serves the original
+reconstructed bytes only. No unrelated PDF or raw private ledger is included.
+Institutional authorities and prior public provenance remain separate; a catalogue
+or Method Lab registration is not proof of empirical validation or publication.
+
+The approved dark/gold/ivory design is in `assets/hub.css`; local Noto Serif
+Display, IBM Plex Sans and DM Mono font renditions retain their accompanying
+OFL license notices. Article transcripts and contextual notes are separate
+from exact deposited PDF bytes.
+
+The generated `dist/` is intentionally ignored. Commit only source, templates,
+public registry and authorized document artifacts. The build replaces its own
+generated output only; an unrelated non-empty output directory is rejected.
