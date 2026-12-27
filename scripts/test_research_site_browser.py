@@ -28,6 +28,62 @@ try:
             assert page.locator('main').count()==1,path
             assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'),path
             page.screenshot(path=str(out/(name+'.png')))
+        # The landing occupies the first viewport below its sticky header.
+        # The institutional rail must remain fixed without covering page content.
+        for width,height in [(1440,900),(1280,720),(1024,768),(768,1024)]:
+            page.set_viewport_size({'width':width,'height':height})
+            page.goto(base+'/',wait_until='networkidle')
+            measure=page.evaluate('''() => {
+                const r=s=>document.querySelector(s).getBoundingClientRect();
+                const rail=r('.research-rail'), header=r('.top'), hero=r('.hero'), cue=r('.hero-scroll'), stats=r('#public-record'), footer=r('.hub-statusbar');
+                return {rail:rail.width, color:getComputedStyle(document.querySelector('.research-rail')).backgroundColor, railY:rail.top, railHeight:rail.height, headerLeft:header.left, heroTop:hero.top, headerBottom:header.bottom, heroBottom:hero.bottom,footerTop:footer.top,footerBottom:footer.bottom,cueTop:cue.top,cueBottom:cue.bottom,statsTop:stats.top,scroll:document.documentElement.scrollWidth,width:innerWidth,height:innerHeight};
+            }''')
+            expectedRail=max(4,min(width*.0175,25))
+            assert abs(measure['rail']-expectedRail)<1,measure
+            assert measure['color']=='rgb(74, 111, 143)' and measure['railY']==0 and abs(measure['railHeight']-height)<1,measure
+            assert abs(measure['headerLeft']-measure['rail'])<1 and abs(measure['heroTop']-measure['headerBottom'])<2,measure
+            assert measure['heroBottom']>=measure['footerTop']-2 and measure['statsTop']>=measure['heroBottom']-1 and abs(measure['footerBottom']-height)<1,measure
+            assert measure['cueTop']>=measure['heroTop'] and measure['cueBottom']<=measure['footerTop']+2,measure
+            assert measure['scroll']<=width+2,measure
+            if width>=1024:
+                assert measure['heroBottom']<=measure['footerTop']+2,measure
+            page.screenshot(path=str(out/(f'viewport-{width}x{height}.png')))
+            page.locator('.hero-scroll').click()
+            page.wait_for_timeout(500)
+            assert page.evaluate('window.scrollY')>0
+            assert page.evaluate("document.querySelector('.research-rail').getBoundingClientRect().top")==0
+        page.set_viewport_size({'width':1440,'height':1100})
+        page.goto(base+'/objects/WS-HORIZON/',wait_until='networkidle')
+        assert page.locator('.brand-name').inner_text()=='SFI RESEARCH HUB'
+        assert page.get_by_role('link',name='SYSTEM FRICTION INSTITUTE ↗',exact=True).is_visible()
+        assert page.locator('.hub-statusbar').is_visible()
+        for el in page.locator('[data-hub-clock]').all():
+            assert len(el.inner_text().split(':'))==3
+            assert el.get_attribute('datetime').endswith('Z')
+        clock=page.locator('[data-hub-clock="UTC"]').inner_text()
+        page.wait_for_timeout(1100)
+        assert page.locator('[data-hub-clock="UTC"]').inner_text()!=clock
+        assert page.locator('.status-catalogue').inner_text().startswith('PUBLIC RESEARCH CATALOGUE')
+
+        button=page.get_by_role('button',name='Open source context')
+        button.click()
+        assert page.locator('#source-context-panel').is_visible()
+        assert page.locator('#source-context-panel').get_by_text('Reconstruction Horizon',exact=False).count()>0
+        assert page.locator('#sources-toggle').get_attribute('aria-expanded')=='true'
+        page.screenshot(path=str(out/'sources-context.png'))
+        page.keyboard.press('Escape')
+        assert not page.locator('#source-context-panel').is_visible()
+        assert button.evaluate('el=>el===document.activeElement')
+        page.locator('#sources-toggle').click()
+        assert button.get_attribute('aria-expanded')=='true'
+        page.locator('main h1').click()
+        assert not page.locator('#source-context-panel').is_visible()
+        page.get_by_role('link',name='Citation or Reality Passport').click()
+        assert page.url.endswith('#record-passport')
+        page.get_by_role('link',name='Search public archive').click()
+        assert page.url.endswith('/archive/#archive-query')
+        assert page.locator('#archive-query').evaluate('el=>el===document.activeElement')
+        page.goto(base+'/archive/',wait_until='networkidle')
         results={}
         for term in ['MIHM','MIHM-T','SFT','System Friction Theory','Reality Chain']:
             page.locator('#archive-query').fill(term)
@@ -59,6 +115,22 @@ try:
             assert dimensions['width']<=392 and dimensions['scroll']<=392,(path,dimensions)
             mobile.screenshot(path=str(out/(name+'.png')))
         mobile.goto(base+'/',wait_until='networkidle')
+        mobile_geometry=mobile.evaluate('''() => {
+            const r=s=>document.querySelector(s).getBoundingClientRect();
+            return {rail:r('.research-rail').width, railHeight:r('.research-rail').height, headerLeft:r('.top').left, cueBottom:r('.hero-scroll').bottom, viewport:innerHeight, footerTop:r('.hub-statusbar').top, footerBottom:r('.hub-statusbar').bottom, heroBottom:r('.hero').bottom, statsTop:r('#public-record').top};
+        }''')
+        assert abs(mobile_geometry['rail']-390*.0175)<1 and abs(mobile_geometry['headerLeft']-mobile_geometry['rail'])<1,mobile_geometry
+        assert mobile_geometry['railHeight']>=mobile_geometry['viewport']-2 and mobile_geometry['heroBottom']>=mobile_geometry['footerTop'] and mobile_geometry['cueBottom']<=mobile_geometry['footerTop'] and abs(mobile_geometry['footerBottom']-mobile_geometry['viewport'])<1,mobile_geometry
+        assert mobile_geometry['statsTop']>=mobile_geometry['heroBottom']-1
+        assert mobile.get_by_role('link',name='SYSTEM FRICTION INSTITUTE ↗',exact=True).is_visible()
+        assert mobile.locator('.hub-statusbar').is_visible()
+        mobile.locator('#sources-toggle').click()
+        assert mobile.locator('#source-context-panel').is_visible()
+        panel=mobile.locator('#source-context-panel').bounding_box()
+        assert panel['x']>=mobile_geometry['rail'] and panel['x']+panel['width']<390,panel
+        mobile.screenshot(path=str(out/'mobile-sources-context.png'))
+        mobile.locator('#source-context-close').click()
+        assert not mobile.locator('#source-context-panel').is_visible()
         mobile.locator('#menu-toggle').click()
         assert mobile.locator('#navlinks').is_visible()
         mobile.locator('#navlinks a[href="/program/"]').click()

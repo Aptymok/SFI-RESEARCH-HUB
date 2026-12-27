@@ -52,7 +52,7 @@ def sectionhead(k,title,desc):
 def content(k,title,desc,body):
     return f'<main><section class="section"><div class="shell">{sectionhead(k,title,desc)}{body}</div></section></main>'
 def panel(k,title,desc,body,aside):
-    return f'<main><section class="section detail-page"><div class="shell"><div class="route-back"><a href="/program/">← Research program</a><a href="/archive/">Research archive</a></div><div class="dossier-grid"><article class="dossier-main record-detail"><header class="content-head"><div class="kicker">{E(k)}</div><h1>{E(title)}</h1><p>{E(desc)}</p></header>{body}</article><aside class="dossier-aside"><div class="reader-passport corner"><div class="passport-mast"><span class="mono">REALITY PASSPORT</span><span class="passport-dot"></span></div>{aside}</div></aside></div></div></section></main>'
+    return f'<main><section class="section detail-page"><div class="shell"><div class="route-back"><a href="/program/">← Research program</a><a href="/archive/">Research archive</a></div><div class="dossier-grid"><article class="dossier-main record-detail"><header class="content-head"><div class="kicker">{E(k)}</div><h1>{E(title)}</h1><p>{E(desc)}</p></header>{body}</article><aside class="dossier-aside" id="record-passport"><div class="reader-passport corner"><div class="passport-mast"><span class="mono">REALITY PASSPORT</span><span class="passport-dot"></span></div>{aside}</div></aside></div></div></section></main>'
 def facts(items):
     return '<dl>'+''.join(f'<dt>{E(k)}</dt><dd>{E(v)}</dd>' for k,v in items if v is not None and v != '')+'</dl>'
 def card(k,title,summary,url,status=None):
@@ -238,12 +238,69 @@ class Builder:
             markup=markup.replace('<a class="searchbtn" href="/archive/" aria-label="Search archive">','<a class="searchbtn" href="/archive/" aria-label="Search archive">')
             markup=markup.replace('>Reproduce</a>', '>Reproduce</a><a href="/archive/">Archive</a>')
         return markup
+    def source_drawer(self,route):
+        """Native public-source context, not an evaluation or a claim of authority."""
+        route=unquote(route)
+        title='The public research record'
+        boundary='Repository presence, institutional registration, publication, evidence and empirical adjudication are distinct. Each document and result retains its own disclosed provenance, source version and claim boundary.'
+        local_links=[]
+        record=None
+        for prefix,collection in (('/objects/',self.objects),('/evidence/',self.evidence),('/publications/',self.outputs),('/public-documents/',self.public_docs)):
+            key=route.removeprefix(prefix).strip('/') if route.startswith(prefix) else ''
+            if key in collection: record=collection[key];break
+        if route=='/publications/reality-chain/': record=self.objects.get('SFI-RC-2026-METHOD-001')
+        if record:
+            title=record.get('title') or record.get('topic') or record.get('id') or title
+            boundary=record.get('claim_boundary') or record.get('evidence_relationship') or record.get('next_scientific_gate') or boundary
+            for src in record.get('sources',[]):
+                url=self.source_ref(src)
+                label=src.get('path') or src.get('relative_path') or src.get('role') or 'Public source'
+                local_links.append(link(url,label+' →') if url.startswith('/') else external(url,label))
+            for f in record.get('files',[]):
+                local_links.append(link(source_url(f['path']),f.get('title',f['path'])+' →'))
+            for oid in record.get('depends_on_research_objects',record.get('related_research_objects',[])):
+                if oid in self.objects:local_links.append(link(object_url(oid),self.objects[oid]['title']+' →'))
+            for eid in record.get('related_evidence_ids',[]):
+                if eid in self.evidence:local_links.append(link(evidence_url(eid),eid+' →'))
+        elif route.startswith('/sources/') and route.endswith('/read/'):
+            path=route[len('/sources/'):-len('/read/')]
+            if path in self.files:
+                file=self.files[path]
+                title=file['title']
+                boundary='Exact public source bytes · SHA-256 '+file['sha256']+'. The record does not confer empirical validation or operational authority.'
+                local_links.append(link(document_url(path),'Original public document ↗'))
+        elif route.startswith('/references/'):
+            ref=self.sources.get(route.removeprefix('/references/').strip('/'))
+            if ref:
+                title=ref['path']
+                boundary='Immutable source reference · pinned commit '+ref['commit']+'. The local build does not substitute newer source bytes.'
+                local_links.append(external(ref['url'],'Exact cited source repository'))
+        elif route.startswith('/hypotheses/'):
+            title='Falsification and evidence linkage'
+            boundary='The registry lists states, falsifiers and supporting/contradictory links. A contextual result is not automatically formal adjudication of a registered hypothesis.'
+            if '00_REGISTRY/HYPOTHESIS_LEDGER.csv' in self.files:
+                local_links.append(link(source_url('00_REGISTRY/HYPOTHESIS_LEDGER.csv'),'Exact hypothesis ledger →'))
+            local_links.append(link('/evidence/','Related public evidence →'))
+        counts=[(len(self.files),'Public source files'),(len(self.objects),'Research objects'),(len(self.evidence),'Evidence records'),(len(self.outputs),'Editorial records'),(len(self.ledger),'Hypothesis ledger entries'),(len(self.public_docs),'Public document records')]
+        globals_=[link('/data/public-research-catalogue.json','Canonical public catalogue ↗'),link('/archive/','Search the source archive →'),link('/program/','Research program →'),link('/evidence/','Evidence and evaluation →'),link('/citation/','Citation and governance →')]
+        if 'GOVERNANCE.md' in self.files:globals_.append(link(source_url('GOVERNANCE.md'),'Research governance source →'))
+        context='<details open><summary>Record context</summary><h3>'+E(title)+'</h3><p>'+E(boundary)+'</p></details>'
+        if local_links:
+            context+='<details open><summary>'+str(len(local_links))+' linked records &amp; sources</summary><div class="drawer-links">'+''.join(local_links)+'</div></details>'
+        return '<aside class="source-context-panel" id="source-context-panel" role="dialog" aria-modal="false" aria-labelledby="source-context-title" hidden><div class="source-drawer-heading"><span class="mono">Research / public record</span><button type="button" id="source-context-close" aria-label="Close source context">×</button></div><h2 id="source-context-title" tabindex="-1">Source context and measurement limits</h2><p>Public sources are retained with identity, version and limitations. No private Method Lab evidence, scientific promotion or institutional authority is inferred.</p>'+context+'<details open><summary>Public catalogue · '+E(self.cat['as_of'])+'</summary><dl class="drawer-counts">'+''.join('<dt>'+E(label)+'</dt><dd>'+str(n)+'</dd>' for n,label in counts)+'</dl></details><details open><summary>Inspect public sources</summary><div class="drawer-links">'+''.join(globals_)+'</div></details></aside>'
+    def shortcuts(self,route,body):
+        # Each pictogram opens a real destination; no placeholder controls.
+        context='#reader-passport' if route=='/publications/reality-chain/' else ('#record-passport' if 'id="record-passport"' in body else '/citation/')
+        return '<nav class="research-shortcuts" aria-label="Research tools"><button type="button" data-sources-trigger aria-label="Open source context" aria-controls="source-context-panel" aria-expanded="false" title="Source context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="8" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="18" r="1.5" fill="currentColor"/></svg></button><a href="/archive/#archive-query" aria-label="Search public archive" title="Search archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></svg></a><a href="'+E(context)+'" aria-label="Citation or Reality Passport" title="Citation / Reality Passport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg></a></nav>'
+    def status_footer(self):
+        clocks=''.join('<span class="status-clock"><b>'+label+'</b> <time data-hub-clock="'+key+'">—</time></span>' for label,key in [('NYC','America/New_York'),('UTC','UTC'),('LOCAL','local')])
+        return '<div class="hub-statusbar" role="contentinfo" aria-label="Public catalogue status and reference clocks"><div class="shell status-inner"><div class="status-clocks" aria-label="Live reference clocks">'+clocks+'</div><a class="status-catalogue" href="/data/public-research-catalogue.json"><span>PUBLIC RESEARCH CATALOGUE</span><span> · '+E(self.cat['as_of'])+' · '+str(len(self.objects))+' OBJECTS / '+str(len(self.evidence))+' EVIDENCE</span></a></div></div>'
     def page(self,route,title,body,desc='',extra='',index=True):
         path='index.html' if route=='/' else route.strip('/')+'/index.html'
         canonical=CANONICAL+route
-        head=f'<title>{E(title)} | SFI Research Hub</title><meta name="description" content="{E(desc or title+" · System Friction Institute Research Hub.")}"><link rel="canonical" href="{E(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:url" content="{E(canonical)}"><link rel="icon" type="image/svg+xml" href="/assets/sfi-icon.svg"><link rel="stylesheet" href="/assets/hub.css">{extra}'
+        head=f'<title>{E(title)} | SFI Research Hub</title><meta name="description" content="{E(desc or title+" · System Friction Institute Research Hub.")}"><link rel="canonical" href="{E(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:url" content="{E(canonical)}"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="stylesheet" href="/assets/institutional-brand.css"><link rel="stylesheet" href="/assets/hub.css">{extra}'
         if not index: head+='<meta name="robots" content="noindex,follow">'
-        self.write(path,'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+head+'</head><body>'+self.fragment('header')+body+self.fragment('footer')+'<script defer src="/assets/hub.js"></script></body></html>')
+        self.write(path,'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+head+'</head><body><div class="research-rail" aria-hidden="true"></div>'+self.fragment('header').replace('<!--PUBLIC_SOURCE_COUNT-->',str(len(self.files)))+self.source_drawer(route)+body+self.fragment('footer')+self.shortcuts(route,body)+self.status_footer()+'<script defer src="/assets/hub.js"></script></body></html>')
         if index: self.routes.append(route)
     def materialize(self):
         for p in self.paths:
@@ -398,9 +455,10 @@ class Builder:
         self.page('/archive/','Source archive',content('Research library','Source archive.','Search full public source text, exact paths, scientific identifiers, acronym aliases, datasets and analyses. No private ledger is indexed.','<div class="toolbar"><input class="input" id="archive-query" type="search" placeholder="Search title, acronym, dataset, path or source text" aria-label="Search source archive"><select id="archive-kind" aria-label="Source type"><option value="">All records</option>'+''.join(f'<option>{E(x)}</option>' for x in sorted({r['repository'] for r in self.archive}))+'</select></div><p id="archive-status" class="archive-status" aria-live="polite">'+str(len(self.archive))+' public records</p><div id="archive-list">'+rows+'</div>'))
     def pages(self):
         home=self.fragment('home')
-        start=home.index('<div class="stats">');end=home.index('</section>',start)
         nums=[(len(self.objects),'Public research lines & objects','Publicly attributable catalogue'),(len(self.outputs),'Editorial outputs','Existing, candidate and future'),(len(self.ledger),'Hypothesis ledger entries','Includes counter-hypotheses'),(len(self.evidence),'Public evidence records','Results, methods & limitations')]
-        home=home[:start]+'<div class="stats"><div class="shell stat-grid">'+''.join(f'<div class="stat"><strong>{n:02}</strong><small>{E(a)}</small><span>{E(b)}</span></div>' for n,a,b in nums)+'</div></div>'+home[end:]
+        stats='<section class="stats" id="public-record" aria-label="Public catalogue counts"><div class="shell stat-grid">'+''.join(f'<div class="stat"><strong>{n:02}</strong><small>{E(a)}</small><span>{E(b)}</span></div>' for n,a,b in nums)+'</div></section>'
+        if '<!--PUBLIC_CATALOGUE_STATS-->' not in home: raise ValueError('Missing public catalogue insertion marker')
+        home=home.replace('<!--PUBLIC_CATALOGUE_STATS-->',stats)
         home=re.sub(r'<div class="snapshot">.*?</div></div>','<div class="snapshot"><div class="shell"><span>PUBLIC RESEARCH CATALOGUE · '+E(self.cat['as_of'])+'</span><span>'+link('/data/public-research-catalogue.json','Machine-readable record ↗')+'</span></div></div>',home,count=1,flags=re.S)
         home=home.replace("The Institute's public research compendium","The public research compendium of SFI Method Lab")
         self.page('/','Research Hub',home,'Public scholarly record of System Friction Institute Method Lab.')
@@ -426,6 +484,7 @@ class Builder:
     def run(self):
         self.out.mkdir(parents=True,exist_ok=True)
         shutil.copytree(SITE/'assets',self.out/'assets',dirs_exist_ok=True)
+        self.write('icon.svg',(SITE/'assets/sfi-icon.svg').read_bytes())
         self.materialize()
         self.write('data/public-research-catalogue.json',self.raw)
         self.pages()

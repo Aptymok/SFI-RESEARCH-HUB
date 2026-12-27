@@ -71,8 +71,9 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(declared.read_bytes()).hexdigest(),hashlib.sha256((ROOT/'05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/Reality_Chain.pdf').read_bytes()).hexdigest())
         icon=(self.site/'assets/sfi-icon.svg').read_bytes()
         self.assertEqual(hashlib.sha256(icon).hexdigest(),'444c8798813c54c9ee4b4d259480b9fb93890cc3754d2640b79336fbd16f5e12')
-        self.assertIn('src="/assets/sfi-icon.svg"',(self.site/'index.html').read_text())
-        self.assertIn('rel="icon" type="image/svg+xml" href="/assets/sfi-icon.svg"',(self.site/'index.html').read_text())
+        self.assertEqual((self.site/'icon.svg').read_bytes(),icon)
+        self.assertIn('src="/icon.svg"',(self.site/'index.html').read_text())
+        self.assertIn('rel="icon" type="image/svg+xml" href="/icon.svg"',(self.site/'index.html').read_text())
         article = (self.site/'publications/reality-chain/index.html').read_text()
         self.assertIn('REALITY PASSPORT',article)
         self.assertIn('citation_doi',article)
@@ -131,6 +132,23 @@ class SiteBuildTests(unittest.TestCase):
         result=subprocess.run([*command[:-1],str(combined)+'-bad'],capture_output=True,text=True)
         self.assertNotEqual(result.returncode,0)
         self.assertIn('part identity mismatch',result.stderr)
+
+    def test_07_shared_brand_contract_and_source_counts(self):
+        brand = json.loads((self.site/'assets/institutional-brand.json').read_text())
+        css = (self.site/'assets/institutional-brand.css').read_bytes()
+        self.assertEqual(hashlib.sha256(css).hexdigest(),brand['stylesheet']['sha256'])
+        for font in brand['fonts']:
+            self.assertEqual(hashlib.sha256((self.site/font['path'].lstrip('/')).read_bytes()).hexdigest(),font['sha256'])
+            self.assertEqual(hashlib.sha256((self.site/font['license'].lstrip('/')).read_bytes()).hexdigest(),font['licenseSha256'])
+        self.assertEqual(brand['rail']['research'],'#4a6f8f')
+        archive=json.loads((self.site/'data/archive-index.json').read_text())
+        source_count=sum(x['url'].startswith('/sources/') for x in archive)
+        for route in ('','program','publications/reality-chain','evidence/NYC311-365D-001','archive'):
+            markup=(self.site/route/'index.html').read_text()
+            self.assertIn(f'SOURCES · {source_count}',markup)
+            self.assertIn('id="source-context-panel"',markup)
+            self.assertIn('class="research-shortcuts"',markup)
+            self.assertIn('href="/assets/institutional-brand.css"',markup)
 
 if __name__ == '__main__':
     unittest.main()

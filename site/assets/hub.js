@@ -60,3 +60,40 @@ if(evidenceObject){
   if(selected&&[...evidenceObject.options].some(x=>x.value===selected))evidenceObject.value=selected;
   evidenceObject.addEventListener('change',filter);filter();
 }
+
+/* Non-modal, per-route public-source drawer. Both controls share expanded state. */
+const sourcePanel=document.getElementById('source-context-panel');
+const sourceTriggers=[...document.querySelectorAll('[data-sources-trigger]')];
+const sourceClose=document.getElementById('source-context-close');
+if(sourcePanel&&sourceTriggers.length){
+ let lastTrigger=null;
+ function closeSources(restoreFocus){
+   sourcePanel.hidden=true;
+   for(const button of sourceTriggers)button.setAttribute('aria-expanded','false');
+   if(restoreFocus&&lastTrigger)lastTrigger.focus();
+ }
+ function openSources(trigger){
+   lastTrigger=trigger;
+   sourcePanel.hidden=false;
+   for(const button of sourceTriggers)button.setAttribute('aria-expanded','true');
+   if(nav?.classList.contains('open')){nav.classList.remove('open');menu?.setAttribute('aria-expanded','false');}
+   document.getElementById('source-context-title').focus();
+ }
+ for(const button of sourceTriggers)button.addEventListener('click',()=>sourcePanel.hidden?openSources(button):closeSources(true));
+ sourceClose?.addEventListener('click',()=>closeSources(true));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!sourcePanel.hidden){event.preventDefault();closeSources(true);}});
+ document.addEventListener('pointerdown',event=>{if(!sourcePanel.hidden&&!sourcePanel.contains(event.target)&&!sourceTriggers.some(button=>button.contains(event.target)))closeSources(false);});
+}
+if(location.hash==='#archive-query')document.getElementById('archive-query')?.focus({preventScroll:true});
+
+/* Reference clocks use the browser's current clock and genuine time-zone rules.
+   LOCAL is the browser's local zone, never an assumed user location. */
+const hubClocks=[...document.querySelectorAll('[data-hub-clock]')];
+if(hubClocks.length){
+ const formatters=hubClocks.map(el=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',...(el.dataset.hubClock==='local'?{}:{timeZone:el.dataset.hubClock})}));
+ function tickHubClocks(){
+   const now=new Date();
+   hubClocks.forEach((el,index)=>{el.textContent=formatters[index].format(now);el.dateTime=now.toISOString();});
+ }
+ tickHubClocks();setInterval(tickHubClocks,1000);
+}
