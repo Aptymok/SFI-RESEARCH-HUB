@@ -133,6 +133,17 @@ class SiteBuildTests(unittest.TestCase):
         self.assertNotEqual(result.returncode,0)
         self.assertIn('part identity mismatch',result.stderr)
 
+    def test_08_single_persistent_footer_on_every_page(self):
+        for page in self.site.rglob('*.html'):
+            markup=page.read_text()
+            self.assertEqual(markup.count('<footer class="hub-statusbar"'),1,str(page))
+            self.assertEqual(markup.count('<footer'),1,str(page))
+            self.assertNotIn('<footer class="footer">',markup)
+            self.assertEqual(markup.count('role="contentinfo"'),1,str(page))
+            for key in ('America/New_York','UTC','local'):
+                self.assertIn(f'data-hub-clock="{key}"',markup,str(page))
+            self.assertIn('href="/data/public-research-catalogue.json"',markup,str(page))
+
     def test_07_shared_brand_contract_and_source_counts(self):
         brand = json.loads((self.site/'assets/institutional-brand.json').read_text())
         css = (self.site/'assets/institutional-brand.css').read_bytes()
