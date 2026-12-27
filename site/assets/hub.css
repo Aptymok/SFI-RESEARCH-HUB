@@ -177,3 +177,7 @@
 @media (max-width:650px){.record-detail,.dossier-main,.dossier-aside,.reader-passport{min-width:0}.dossier-aside dd{margin-left:0}.archive-card h3{font-size:23px}}
 #evidence-object{min-width:0;max-width:100%;min-height:44px;padding:8px 13px;border:1px solid var(--rule);background:var(--white);color:var(--ink)}
 [data-evidence-objects][hidden], [data-archive-index][hidden]{display:none!important}
+
+/* Exact institutional mark; preserve the source shape and palette. */
+.brand .sfi-institutional-mark{width:42px;height:42px;flex:0 0 42px;object-fit:contain}
+@media(max-width:760px){.brand .sfi-institutional-mark{width:32px;height:32px;flex-basis:32px}}

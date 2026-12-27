@@ -241,7 +241,7 @@ class Builder:
     def page(self,route,title,body,desc='',extra='',index=True):
         path='index.html' if route=='/' else route.strip('/')+'/index.html'
         canonical=CANONICAL+route
-        head=f'<title>{E(title)} | SFI Research Hub</title><meta name="description" content="{E(desc or title+" · System Friction Institute Research Hub.")}"><link rel="canonical" href="{E(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:url" content="{E(canonical)}"><link rel="stylesheet" href="/assets/hub.css">{extra}'
+        head=f'<title>{E(title)} | SFI Research Hub</title><meta name="description" content="{E(desc or title+" · System Friction Institute Research Hub.")}"><link rel="canonical" href="{E(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:url" content="{E(canonical)}"><link rel="icon" type="image/svg+xml" href="/assets/sfi-icon.svg"><link rel="stylesheet" href="/assets/hub.css">{extra}'
         if not index: head+='<meta name="robots" content="noindex,follow">'
         self.write(path,'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+head+'</head><body>'+self.fragment('header')+body+self.fragment('footer')+'<script defer src="/assets/hub.js"></script></body></html>')
         if index: self.routes.append(route)

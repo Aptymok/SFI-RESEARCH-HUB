@@ -48,3 +48,7 @@ from exact deposited PDF bytes.
 The generated `dist/` is intentionally ignored. Commit only source, templates,
 public registry and authorized document artifacts. The build replaces its own
 generated output only; an unrelated non-empty output directory is rejected.
+
+## Institutional mark
+
+The header and favicon reuse the exact SFI public `icon.svg` from [system-friction](https://github.com/Aptymok/system-friction/blob/d72a6d9ae34579f61299c4c742ab2a4676a8fb2b/public/icon.svg), SHA-256 `444c8798813c54c9ee4b4d259480b9fb93890cc3754d2640b79336fbd16f5e12`. No visual redesign of the mark.

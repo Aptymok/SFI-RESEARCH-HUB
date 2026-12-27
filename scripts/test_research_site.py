@@ -69,6 +69,10 @@ class SiteBuildTests(unittest.TestCase):
         self.assertFalse(any(any(p in row.get('path','') for p in forbidden) for row in index))
         declared = self.site/'documents/05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/Reality_Chain.pdf'
         self.assertEqual(hashlib.sha256(declared.read_bytes()).hexdigest(),hashlib.sha256((ROOT/'05_RESEARCH_OBJECTS/SFI-RC-2026-METHOD-001/Reality_Chain.pdf').read_bytes()).hexdigest())
+        icon=(self.site/'assets/sfi-icon.svg').read_bytes()
+        self.assertEqual(hashlib.sha256(icon).hexdigest(),'444c8798813c54c9ee4b4d259480b9fb93890cc3754d2640b79336fbd16f5e12')
+        self.assertIn('src="/assets/sfi-icon.svg"',(self.site/'index.html').read_text())
+        self.assertIn('rel="icon" type="image/svg+xml" href="/assets/sfi-icon.svg"',(self.site/'index.html').read_text())
         article = (self.site/'publications/reality-chain/index.html').read_text()
         self.assertIn('REALITY PASSPORT',article)
         self.assertIn('citation_doi',article)
