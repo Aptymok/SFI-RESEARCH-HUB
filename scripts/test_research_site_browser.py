@@ -52,6 +52,23 @@ try:
             page.wait_for_timeout(500)
             assert page.evaluate('window.scrollY')>0
             assert page.evaluate("document.querySelector('.research-rail').getBoundingClientRect().top")==0
+        for width,height in [(1440,1000),(390,844)]:
+            page.set_viewport_size({'width':width,'height':height})
+            assert page.goto(base+'/objects/SFI-C0/',wait_until='networkidle').status==200
+            assert page.locator('.sft-concept svg[role=img]').count()==4
+            assert page.locator('.sft-evidence svg[role=img]').count()==3
+            assert page.locator('.sft-values').count()==3
+            assert page.locator('.sft-jump a').count()==5
+            assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
+            for key in ('field','path','projection','scale','pte','nyc','smartstar'):
+                el=page.locator('#sft-'+key)
+                assert el.is_visible()
+                assert el.locator('svg title').text_content()
+                assert el.locator('svg desc').text_content()
+                el.screenshot(path=str(out/(f'sft-{key}-{width}.png')))
+            page.locator('.sft-jump a').first.click()
+            assert page.url.endswith('#sft-field')
+            assert page.locator('#sft-pte a').get_attribute('href')=='/evidence/PTE-EXPLORATORY-001/'
         page.set_viewport_size({'width':1440,'height':1100})
         page.goto(base+'/objects/WS-HORIZON/',wait_until='networkidle')
         assert page.locator('.brand-name').inner_text()=='SFI RESEARCH HUB'

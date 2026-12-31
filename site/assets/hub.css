@@ -329,3 +329,37 @@ html{scroll-padding-bottom:calc(var(--hub-footer-height) + 10px)}
 .authorized-version-history>details[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:10px;padding-bottom:12px}
 .authorized-version-history h3{margin:22px 0 8px}
 .authorized-version-history li{margin:.35rem 0}
+
+/* SFT: qualitative field grammar and traceable, zero-baseline evidence graphics. */
+.sft-atlas{margin-top:28px;padding-top:23px}
+.sft-atlas,.sft-figure,.sft-atlas h2{scroll-margin-top:110px}
+.sft-jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+.sft-jump a{display:inline-flex;align-items:center;border:1px solid var(--rule);padding:8px;font:12px var(--mono);text-decoration:none!important}
+.sft-jump a:focus-visible,.sft-jump a:hover{outline:2px solid var(--blue);outline-offset:2px}
+.sft-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.sft-figure{margin:0;min-width:0;padding:18px;border:1px solid var(--rule);border-left:3px solid var(--gold);background:#faf7ee}
+.sft-evidence{border-left-color:var(--blue);background:#f6f2e8}
+.sft-figure-head>.mono{font-size:10px;letter-spacing:.045em;color:#68563b}
+.sft-figure-head h3{margin:9px 0 14px;font-size:clamp(21px,2vw,29px)}
+.sft-diagram{display:block;width:100%;max-width:100%;height:auto;background:#f0eadb;border:1px solid var(--rule);color:#332e24}
+.sft-diagram text{font:13px var(--sans);fill:currentColor}
+.sft-diagram text.sft-small{font-size:10.5px}
+.sft-diagram text.sft-group-label{font:13px var(--bold)}
+.sft-field-line{stroke:#9c9073;stroke-width:1;stroke-dasharray:2 4;fill:none;opacity:.7}
+.sft-zone{fill:#d4c7a850;stroke:#8d7751;stroke-dasharray:5 5}
+.sft-boundary,.sft-axis{stroke:#6b6a60;stroke-width:1;fill:none}
+.sft-trajectory,.sft-hyp-path,.sft-null-path,.sft-gate{stroke-width:2.5;fill:none}
+.sft-trajectory{stroke:#365a75}
+.sft-hyp-path{stroke:#9e544f;stroke-dasharray:7 5}
+.sft-null-path{stroke:#6c7067;stroke-dasharray:3 4}
+.sft-gate{stroke:#51472e;stroke-dasharray:1 5}
+.sft-node{fill:#f4ead3;stroke:#365a75;stroke-width:2}
+.sft-bar-one{fill:#4a6f8f}.sft-bar-two{fill:#a47b2b}.sft-bar-three{fill:#8c524f}
+.sft-figure figcaption{font-size:14px;line-height:1.55;margin-top:13px;color:#50483c;overflow-wrap:anywhere}
+.sft-figure figcaption a{display:block;margin-top:8px}
+.sft-values{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:12px;text-align:left}
+.sft-values caption{text-align:left;font:11px var(--mono);color:#68563b;margin-bottom:6px}
+.sft-values th,.sft-values td{padding:6px 4px;border-bottom:1px solid var(--rule);font-weight:normal;overflow-wrap:anywhere}
+.sft-values thead th{font-weight:bold}
+.sft-values th:last-child,.sft-values td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.sft-figure{padding:10px}.sft-figure figcaption{font-size:13px}.sft-values{font-size:12px}.sft-diagram text{font-size:15px}.sft-diagram text.sft-small{font-size:12px}.sft-diagram text.sft-group-label{font-size:15px}}

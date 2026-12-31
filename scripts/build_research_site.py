@@ -21,6 +21,7 @@ import tempfile
 from urllib.parse import quote, unquote, urlsplit
 
 from sync_research_hub import authorized_versions, REQUIRED_11, PUBLICATION_RECEIPT, EDITORIAL_FILE
+from sft_visuals import sft_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT/'site'
@@ -408,6 +409,7 @@ class Builder:
             body+=self.registration(o)
             body+=self.authorized_version_history(oid)
             if o.get('summary'):body+=f'<p>{E(o["summary"])}</p>'
+            if oid=='SFI-C0': body+=sft_atlas(self.evidence)
             if oid=='SFI-RC-2026-METHOD-001': body+=link('/publications/reality-chain/','Read full article →','btn gold')
             body+='<h2>Source records</h2>'+self.source_links(o.get('sources',[]))
             # Documents deposited under an existing object folder become visible inside its own dossier.

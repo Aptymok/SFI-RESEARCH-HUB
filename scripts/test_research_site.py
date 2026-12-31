@@ -42,6 +42,18 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(CATALOGUE.read_bytes(),(self.site/'data/public-research-catalogue.json').read_bytes())
         for r in self.catalogue['research_objects']:
             self.assertIn(r['title'], (self.site/'objects'/r['id']/'index.html').read_text().replace('&amp;','&'))
+    def test_sft_public_visual_atlas(self):
+        page=(self.site/'objects/SFI-C0/index.html').read_text()
+        self.assertEqual(page.count('class="sft-figure sft-concept"'),4)
+        self.assertEqual(page.count('class="sft-figure sft-evidence"'),3)
+        for eid in ('PTE-EXPLORATORY-001','NYC-LOAD-THERMAL-HISTORY-20261226','UMASS-SMARTSTAR-TRANSFER-20261226'):
+            self.assertIn(f'data-evidence-id="{eid}"',page)
+        for value in ('2.342856','0.60634','4.5605607','155.063','149.899','229.098','213.310','294.736','297.516','.574891','.441847','.467283'):
+            self.assertIn(f'<td>{value}</td>',page)
+        self.assertIn('Not measured; no physical units or calibrated field.',page)
+        self.assertIn('Reverse B→A selects persistence and ties',page)
+        self.assertNotIn('SFT-0.3',page)
+        self.assertNotIn('1WEbFXS3VmStTT5Fer8BaDVXGDVqB_s_7',page)
     def test_03_experiments_and_outputs(self):
         for e in self.catalogue['related_evidence_records']:
             page = (self.site/'evidence'/e['id']/'index.html').read_text()
