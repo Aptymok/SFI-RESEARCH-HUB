@@ -136,6 +136,20 @@ class Builder:
             directory,manifest,receipt=versions[-1];obj=manifest['object']
             if oid not in self.objects:
                 self.objects[oid]={'id':oid,'title':obj['title'],'record_type':'Authorized Method Lab public derivative','scientific_state':obj['epistemicState'],'source_version':obj['version'],'registered_at':receipt['authorizedAt'][:10],'summary':obj['summary'],'claim_boundary':' · '.join(obj['limitations']),'sources':[]}
+        self.editorial_raw=(REGISTRY/'PUBLIC_EDITORIAL_INDEX.json').read_bytes()
+        self.editorial=json.loads(self.editorial_raw)
+        if self.editorial.get('coverage')!='MINIMUM_VERIFIED_NOT_COMPLETE':
+            raise ValueError('Editorial coverage must not claim completeness')
+        self.essays=self.editorial['entries']
+        essay_ids=set(); essay_urls=set()
+        for row in self.essays:
+            u=urlsplit(row['url'])
+            if (u.scheme!='https' or u.netloc!='medium.com' or not u.path.startswith('/@systemfriction/')
+                or u.query or u.fragment or row['record_type']!='PUBLISHED_ESSAY'
+                or row['id'] in essay_ids or row['url'] in essay_urls or not row['title']
+                or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',row['date'])):
+                raise ValueError('Invalid or duplicate public editorial reference')
+            essay_ids.add(row['id']); essay_urls.add(row['url'])
         self.outputs={x['id']:x for x in self.cat['editorial_outputs']}
         self.evidence={x['id']:x for x in self.cat['related_evidence_records']}
         self.ledger=list(csv.DictReader((REGISTRY/'HYPOTHESIS_LEDGER.csv').open(encoding='utf-8',newline='')))
@@ -422,7 +436,12 @@ class Builder:
             aside=facts([('Editorial identifier',pid),('Record type','Editorial portfolio; not a new Method Lab object'),('State',state(state_label)),('Catalogue',self.cat['catalogue_id'])])
             self.page(output_url(pid),o['topic'],panel('Editorial record',o['topic'],o['next_scientific_gate'],body,aside))
         feature='<div class="home-feature"><div><span class="mono muted">FEATURED WORKING PAPER · 16 NOV 2026</span><h3>Institutional Reality as a Correctible Evidence Chain</h3><p>Read the article with its contextual Reality Passport and exact repository PDF.</p></div>'+link('/publications/reality-chain/','Read article →','btn gold')+'</div>'
-        body=feature+''.join('<div class="methodology-registry">'+sectionhead('Editorial portfolio',k,'Editorial classification is distinct from empirical status or acceptance.')+grid(v)+'</div>' for k,v in groups.items())
+        editorial_header='<div class="methodology-registry">'+sectionhead('External public writing','Published essays and public commentary',f'{len(self.essays)} verified titles. Not a complete publication census; separate from papers, conference contributions, evidence and future work.')+'<p>'+external(self.editorial['source_profile'],'Publisher profile')+' · '+link('/data/public-editorial-index.json','Machine-readable editorial index →')+'</p>'
+        editorial_cards=[]
+        for row in self.essays:
+            editorial_cards.append('<article class="research-card corner"><div class="card-top"><span class="mono muted">'+E(row['date'])+'</span>'+tags('PUBLISHED_ESSAY')+'</div><div class="card-body"><h3>'+E(row['title'])+'</h3><p>'+E(row['publisher'])+'</p></div>'+external(row['url'],'Read original article')+'</article>')
+        editorial_header+=grid(editorial_cards)+'</div>'
+        body=feature+editorial_header+''.join('<div class="methodology-registry">'+sectionhead('Editorial portfolio',k,'Editorial classification is distinct from empirical status or acceptance.')+grid(v)+'</div>' for k,v in groups.items())
         if self.public_docs:body+='<div class="methodology-registry">'+sectionhead('Public document collection','Read deposited research documents.','Exact public renditions and their declared scientific scope.')+grid([card(d['id'],d['title'],d['claim_boundary'],public_doc_url(d['id']),d.get('document_class')) for d in self.public_docs.values()])+'</div>'
         body+='<div class="callout">Other citable objects: '+''.join('<p>'+external('https://doi.org/'+x['doi'],x['title'])+' · '+E(x['boundary'])+'</p>' for x in self.cat.get('other_citable_objects',[]))+'</div>'
         self.page('/publications/','Publications',content('Publications and editorial portfolio','Read the research.','Distinct works, candidate manuscripts and prospective studies are not interchangeable. The public record preserves those distinctions.',body))
@@ -504,12 +523,14 @@ class Builder:
             self.archive.append({'title':o['topic'],'path':o['id'],'repository':'Editorial portfolio','url':output_url(o['id']),'text':json.dumps(o,ensure_ascii=False)})
         for e in self.evidence.values():
             self.archive.append({'title':e['id'],'path':e['id'],'repository':'Research evidence','url':evidence_url(e['id']),'text':json.dumps(e,ensure_ascii=False)})
+        for row in self.essays:
+            self.archive.append({'title':row['title'],'path':row['id'],'repository':'Published essays','url':row['url'],'text':json.dumps(row,ensure_ascii=False)})
         self.json('data/archive-index.json',self.archive)
         rows=''.join(f'<article class="archive-card" data-archive-index="{i}"><div class="mono muted">{E(x["repository"])}</div><h3>{link(x["url"],x["title"]+" →")}</h3><p class="archival-caption">{E(x["path"])}</p></article>' for i,x in enumerate(self.archive))
         self.page('/archive/','Source archive',content('Research library','Source archive.','Search full public source text, exact paths, scientific identifiers, acronym aliases, datasets and analyses. No private ledger is indexed.','<div class="toolbar"><input class="input" id="archive-query" type="search" placeholder="Search title, acronym, dataset, path or source text" aria-label="Search source archive"><select id="archive-kind" aria-label="Source type"><option value="">All records</option>'+''.join(f'<option>{E(x)}</option>' for x in sorted({r['repository'] for r in self.archive}))+'</select></div><p id="archive-status" class="archive-status" aria-live="polite">'+str(len(self.archive))+' public records</p><div id="archive-list">'+rows+'</div>'))
     def pages(self):
         home=self.fragment('home')
-        nums=[(len(self.objects),'Public research lines & objects','Public catalogue + authorized package identities'),(len(self.outputs),'Editorial outputs','Existing, candidate and future'),(len(self.ledger),'Hypothesis ledger entries','Includes counter-hypotheses'),(len(self.evidence),'Public evidence records','Results, methods & limitations')]
+        nums=[(len(self.objects),'Public research lines & objects','Public catalogue + authorized package identities'),(len(self.outputs),'Editorial portfolio entries','Existing, candidate and future; not publication count'),(len(self.ledger),'Hypothesis ledger entries','Includes counter-hypotheses'),(len(self.evidence),'Public evidence records','Results, methods & limitations')]
         stats='<section class="stats" id="public-record" aria-label="Public catalogue counts"><div class="shell stat-grid">'+''.join(f'<div class="stat"><strong>{n:02}</strong><small>{E(a)}</small><span>{E(b)}</span></div>' for n,a,b in nums)+'</div></section>'
         if '<!--PUBLIC_CATALOGUE_STATS-->' not in home: raise ValueError('Missing public catalogue insertion marker')
         home=home.replace('<!--PUBLIC_CATALOGUE_STATS-->',stats)
@@ -541,6 +562,7 @@ class Builder:
         self.write('icon.svg',(SITE/'assets/sfi-icon.svg').read_bytes())
         self.materialize()
         self.write('data/public-research-catalogue.json',self.raw)
+        self.write('data/public-editorial-index.json',self.editorial_raw)
         self.json('data/authorized-publication-index.json',{'schema':'SFI-HUB-AUTHORIZED-PUBLICATION-INDEX-1.0','canonical_catalogue_sha256':sha256(self.raw).hexdigest(),'verification':'EXACT_REPOSITORY_BUILD_BYTES_VERIFIED; not independent scientific validation or remote deployment evidence.','versions':[{'objectId':oid,'version':manifest['object']['version'],'packageHash':receipt['packageHash'],'receiptHash':receipt['receiptHash'],'authorizedAt':receipt['authorizedAt'],'target':directory,'objectUrl':CANONICAL+object_url(oid)} for oid,versions in sorted(self.versions.items()) for directory,manifest,receipt in versions]})
         self.pages()
         self.write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+CANONICAL+'/sitemap.xml\n')

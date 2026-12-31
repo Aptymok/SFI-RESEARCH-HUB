@@ -1,16 +1,22 @@
 request_id: A-EMP-001-CTC-PERMISSION
-status: REQUEST_SENT
-sent_at: 2026-08-20T14:25:00-06:00
-requester:
-  name: Juan Antonio Marin Liera
-  affiliation: System Friction Institute
-  email: jmarin@systemfriction.org
+status: GRANTED_OPERATOR_REVIEWED
+grant_date_utc: 2026-09-03
 dataset: Fluo-N2DL-HeLa
-purpose: scientific use outside direct Cell Tracking Challenge participation
+purpose: non-commercial scientific research outside direct CTC participation
+classification: A-TRANSFER-BIO
 execution_gate:
-  acquisition_allowed: false
-  unblock_condition: explicit permission from CTC organizers
+  acquisition_allowed: true
+  local_source_permission_receipt_required: true
+  raw_redistribution_allowed: false
+  gold_annotations_evaluation_only: true
+sources:
+  conditions_of_use: https://celltrackingchallenge.net/datasets/
+  official_dataset_page: https://celltrackingchallenge.net/2d-datasets/
+  required_ctc_paper: https://doi.org/10.1038/s41592-023-01879-y
+  requested_provider_credit: https://doi.org/10.1038/nature08869
 notes:
-  - Request reported sent by requester.
-  - No assumption of approval is made.
-  - Raw CTC data and annotations remain excluded from GitHub.
+  - Direct organizer approval reviewed from the authenticated original email.
+  - No further consent required within the stated research scope.
+  - The source email and receipt are private, not independently digitally signed, and excluded from Git.
+  - The source archive and reference annotations are controlled local copies, never redistributed.
+  - This metadata is a local candidate update, not an assertion of formal public acceptance.

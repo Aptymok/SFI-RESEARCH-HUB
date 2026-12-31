@@ -1,0 +1,135 @@
+{
+  "schema": "SFI-PUBLIC-EDITORIAL-INDEX-1.0",
+  "observed_at": "2026-12-31",
+  "coverage": "MINIMUM_VERIFIED_NOT_COMPLETE",
+  "claim_boundary": "Published editorial works, not peer-reviewed papers, empirical results or new Method Lab objects.",
+  "source_profile": "https://medium.com/@systemfriction",
+  "entries": [
+    {
+      "id": "MEDIUM-f5834a76e67c",
+      "title": "A White Christmas, or the Physics of Not Letting Go",
+      "date": "2026-12-26",
+      "url": "https://medium.com/@systemfriction/a-white-christmas-or-the-physics-of-not-letting-go-f5834a76e67c",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-0ad4027a750c",
+      "title": "A Founder’s Christmas Note",
+      "date": "2026-12-25",
+      "url": "https://medium.com/@systemfriction/a-founders-christmas-note-0ad4027a750c",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-fe1aba559368",
+      "title": "Las consecuencias sobreviven a la evidencia.",
+      "date": "2026-12-18",
+      "url": "https://medium.com/@systemfriction/las-consecuencias-sobreviven-a-la-evidencia-fe1aba559368",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-16d26cc7f25e",
+      "title": "EL SILENCIO TAMBIÉN SE PUEDE PROGRAMAR.",
+      "date": "2026-12-02",
+      "url": "https://medium.com/@systemfriction/el-silencio-tambi%C3%A9n-se-puede-programar-16d26cc7f25e",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-809648e90f64",
+      "title": "ALGO SIGUE AQUÍ. Y NO SOY YO.",
+      "date": "2026-10-20",
+      "url": "https://medium.com/@systemfriction/algo-sigue-aqu%C3%AD-y-no-soy-yo-809648e90f64",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-bd89d64e031d",
+      "title": "NOTHING ACTS ALONE. REALITY ANSWERS BACK.",
+      "date": "2026-10-12",
+      "url": "https://medium.com/@systemfriction/nothing-acts-alone-reality-answers-back-bd89d64e031d",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-647e21b9ed6f",
+      "title": "THE WORLD DOESN’T HAVE THE SAME CLOCK.",
+      "date": "2026-10-11",
+      "url": "https://medium.com/@systemfriction/the-world-doesnt-have-the-same-clock-647e21b9ed6f",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-2b061812a126",
+      "title": "CRASH.",
+      "date": "2026-10-11",
+      "url": "https://medium.com/@systemfriction/crash-2b061812a126",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-03e8774b212f",
+      "title": "YO CREO QUE NO. YO SÉ QUE NO.",
+      "date": "2026-09-24",
+      "url": "https://medium.com/@systemfriction/yo-creo-que-no-yo-s%C3%A9-que-no-03e8774b212f",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-715d459ba969",
+      "title": "KXTXR: observar una obra antes, durante y después de entrar al mundo",
+      "date": "2026-09-14",
+      "url": "https://medium.com/@systemfriction/kxtxr-observar-una-obra-antes-durante-y-despu%C3%A9s-de-entrar-al-mundo-715d459ba969",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher RSS"
+    },
+    {
+      "id": "MEDIUM-ec8ca0edf4f4",
+      "title": "T−9 minutos: IA, instituciones y fricción",
+      "date": "2026-09-10",
+      "url": "https://medium.com/@systemfriction/t-9-minutos-ia-instituciones-y-fricci%C3%B3n-ec8ca0edf4f4",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher article page"
+    },
+    {
+      "id": "MEDIUM-da1edf73fcd3",
+      "title": "Infraestructura para observar lo que no se deja ver",
+      "date": "2026-07-12",
+      "url": "https://medium.com/@systemfriction/infraestructura-para-observar-lo-que-no-se-deja-ver-da1edf73fcd3",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher article page"
+    },
+    {
+      "id": "MEDIUM-f688ce1c3ba9",
+      "title": "Fenómenos persistentes. Un atlas en construcción.",
+      "date": "2026-06-29",
+      "url": "https://medium.com/@systemfriction/fen%C3%B3menos-persistentes-un-atlas-en-construcci%C3%B3n-f688ce1c3ba9",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher article page"
+    },
+    {
+      "id": "MEDIUM-c6a6cc27473f",
+      "title": "Lo que persiste empieza a parecer normal",
+      "date": "2026-06-15",
+      "url": "https://medium.com/@systemfriction/lo-que-persiste-empieza-a-parecer-normal-c6a6cc27473f",
+      "publisher": "System Friction Institute on Medium",
+      "record_type": "PUBLISHED_ESSAY",
+      "source": "Publisher article page"
+    }
+  ]
+}

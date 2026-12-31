@@ -63,6 +63,22 @@ class SiteBuildTests(unittest.TestCase):
                 if urlsplit(url).path.endswith('/') or not path:
                     target = target/'index.html'
                 self.assertTrue(target.is_file(),f'{page.relative_to(self.site)}: {url}')
+    def test_09_editorial_index_keeps_public_essays_separate(self):
+        self.assertTrue((self.site/'data/public-editorial-index.json').is_file())
+        metadata=json.loads((self.site/'data/public-editorial-index.json').read_text())
+        rows=metadata['entries']
+        self.assertGreaterEqual(len(rows),14)
+        self.assertEqual(len({r['url'] for r in rows}),len(rows))
+        self.assertTrue(all(r['record_type']=='PUBLISHED_ESSAY' for r in rows))
+        page=(self.site/'publications/index.html').read_text()
+        self.assertIn('Published essays and public commentary',page)
+        self.assertIn('Not a complete publication census',page)
+        for r in rows:
+            self.assertIn(r['url'],page)
+        archive=json.loads((self.site/'data/archive-index.json').read_text())
+        self.assertTrue(all(any(a['title']==r['title'] and a['repository']=='Published essays' for a in archive) for r in rows))
+        self.assertEqual(CATALOGUE.read_bytes(),(self.site/'data/public-research-catalogue.json').read_bytes())
+
     def test_05_public_records_only(self):
         forbidden=('ACTION_REQUIRED_FROM_FOUNDER.md','.github','lab-bridge','.git')
         index = json.loads((self.site/'data/archive-index.json').read_text())

@@ -4,10 +4,18 @@ on:
   push:
     paths:
       - 'RUNNERS/A/**'
+      - 'RUNNERS/B/**'
+      - 'RUNNERS/primary.py'
+      - 'RUNNERS/test_primary.py'
+      - 'Makefile'
       - '.github/workflows/runner-a-ci.yml'
   pull_request:
     paths:
       - 'RUNNERS/A/**'
+      - 'RUNNERS/B/**'
+      - 'RUNNERS/primary.py'
+      - 'RUNNERS/test_primary.py'
+      - 'Makefile'
       - '.github/workflows/runner-a-ci.yml'
 
 jobs:
@@ -18,5 +26,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install numpy scipy
+      - run: pip install -r RUNNERS/A/requirements.txt pytest
       - run: python RUNNERS/A/test_linking.py
+      - run: make check-research-runners
