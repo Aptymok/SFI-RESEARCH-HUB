@@ -28,6 +28,28 @@ try:
             assert page.locator('main').count()==1,path
             assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'),path
             page.screenshot(path=str(out/(name+'.png')))
+        # Results take precedence in the public editorial UI; method and exact
+        # claim scope remain accessible as a separate section.
+        for width,height in [(1440,1100),(390,844)]:
+            page.set_viewport_size({'width':width,'height':height})
+            assert page.goto(base+'/',wait_until='networkidle').status==200
+            highlights=page.locator('#recent-results')
+            assert highlights.locator('.research-card').count()==3
+            assert '4.5605607' in highlights.inner_text() and '297.516' in highlights.inner_text()
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            highlights.screenshot(path=str(out/(f'editorial-results-{width}.png')))
+            assert page.goto(base+'/evidence/PTE-EXPLORATORY-001/',wait_until='networkidle').status==200
+            headline=page.locator('.content-head')
+            assert '4.5605607' in headline.inner_text()
+            detail=page.locator('.evidence-method')
+            assert 'claim boundary' in detail.inner_text().lower() and 'not net path savings' in detail.inner_text()
+            headline.screenshot(path=str(out/(f'editorial-evidence-{width}.png')))
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            assert page.goto(base+'/objects/SFI-C0/',wait_until='networkidle').status==200
+            key=page.locator('.sft-reading-key')
+            key.locator('summary').click()
+            assert 'carry no physical units or calibrated field' in key.inner_text()
+            key.screenshot(path=str(out/(f'editorial-reading-key-{width}.png')))
         # The landing occupies the first viewport below its sticky header.
         # The institutional rail must remain fixed without covering page content.
         for width,height in [(1440,900),(1280,720),(1024,768),(768,1024)]:

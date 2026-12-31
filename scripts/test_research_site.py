@@ -50,10 +50,26 @@ class SiteBuildTests(unittest.TestCase):
             self.assertIn(f'data-evidence-id="{eid}"',page)
         for value in ('2.342856','0.60634','4.5605607','155.063','149.899','229.098','213.310','294.736','297.516','.574891','.441847','.467283'):
             self.assertIn(f'<td>{value}</td>',page)
-        self.assertIn('Not measured; no physical units or calibrated field.',page)
+        self.assertIn('Reading key and interpretation',page)
+        self.assertEqual(page.count('Conceptual illustrations carry no physical units or calibrated field.'),1)
         self.assertIn('Reverse B→A selects persistence and ties',page)
         self.assertNotIn('SFT-0.3',page)
         self.assertNotIn('1WEbFXS3VmStTT5Fer8BaDVXGDVqB_s_7',page)
+    def test_editorial_results_and_exact_limitations(self):
+        home=(self.site/'index.html').read_text()
+        self.assertIn('Follow the findings.',home)
+        for eid in ('PTE-EXPLORATORY-001','NYC-LOAD-THERMAL-HISTORY-20261226','UMASS-SMARTSTAR-TRANSFER-20261226'):
+            self.assertIn('/evidence/'+eid+'/',home)
+        for e in self.catalogue['related_evidence_records']:
+            page=(self.site/'evidence'/e['id']/'index.html').read_text()
+            from html import escape
+            self.assertIn(escape(e['observed_or_derived_result'],quote=True),page)
+            self.assertIn(escape(e['claim_boundary'],quote=True),page)
+            self.assertIn('Method and interpretation',page)
+            self.assertLess(page.find(escape(e['observed_or_derived_result'],quote=True)),page.find('<section class="evidence-method"'))
+        methodology=(self.site/'methodology/index.html').read_text()
+        self.assertIn('How to interpret the record.',methodology)
+        self.assertNotIn('A repository or DOI is not evidence of scientific validation.',methodology)
     def test_03_experiments_and_outputs(self):
         for e in self.catalogue['related_evidence_records']:
             page = (self.site/'evidence'/e['id']/'index.html').read_text()
@@ -84,7 +100,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue(all(r['record_type']=='PUBLISHED_ESSAY' for r in rows))
         page=(self.site/'publications/index.html').read_text()
         self.assertIn('Published essays and public commentary',page)
-        self.assertIn('Not a complete publication census',page)
+        self.assertIn('minimum verified coverage',page)
         for r in rows:
             self.assertIn(r['url'],page)
         archive=json.loads((self.site/'data/archive-index.json').read_text())

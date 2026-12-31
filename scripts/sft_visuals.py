@@ -12,10 +12,10 @@ def concept(key,title,summary,svg,source=SPEC):
     return f'''<figure class="sft-figure sft-concept" id="sft-{key}">
     <div class="sft-figure-head"><span class="mono">CONCEPTUAL / HYPOTHESIZED</span><h3>{e(title)}</h3></div>
     <svg class="sft-diagram" viewBox="0 0 560 240" role="img" aria-labelledby="sft-{key}-title sft-{key}-desc">
-      <title id="sft-{key}-title">{e(title)}</title><desc id="sft-{key}-desc">{e(summary)} Not measured; qualitative illustration.</desc>
+      <title id="sft-{key}-title">{e(title)}</title><desc id="sft-{key}-desc">{e(summary)} Qualitative illustration.</desc>
       {svg}
     </svg>
-    <figcaption>{e(summary)} <strong>Not measured; no physical units or calibrated field.</strong>
+    <figcaption>{e(summary)}
     <a href="{source}">Read the public specification →</a></figcaption></figure>'''
 
 def conceptual_figures():
@@ -49,9 +49,9 @@ def conceptual_figures():
       <rect class="sft-boundary" x="375" y="56" width="145" height="64"/><rect class="sft-zone" x="375" y="133" width="145" height="63"/>
       <text x="447" y="91" text-anchor="middle">Local cost?</text><text x="447" y="170" text-anchor="middle">Wider cost?</text>
       <text x="280" y="230" text-anchor="middle" class="sft-small">No automatic equivalence under aggregation</text>'''
-    return ''.join([concept('field','Constraint field, not a force map','The public definition relates state X, interventions U and persistent constraints K to regime change. The lines depict a possible ordering of constraints, not a measured force, velocity or universal scalar.',field),
-      concept('path','H1 · Same endpoints, different paths','Compare state displacement with history/persistence terms against independently observed transition costs. Identical endpoints do not establish different cost; that is the question.',trajectories),
-      concept('projection','H2 · Predict across an observation cutoff','A pre-transition statistic must discriminate later transition windows from matched null windows without future leakage. No predictive performance is shown.',pre,PROTOCOL),
+    return ''.join([concept('field','Constraint field','The public definition relates state X, interventions U and persistent constraints K to regime change. The lines depict a possible ordering of constraints.',field),
+      concept('path','H1 · Same endpoints, different paths','Compare state displacement with history/persistence terms against independently observed transition costs. The comparison asks whether identical endpoints can conceal differences in path cost.',trajectories),
+      concept('projection','H2 · Predict across an observation cutoff','A pre-transition statistic must discriminate later transition windows from matched null windows without future leakage.',pre,PROTOCOL),
       concept('scale','H3 · Project at different declared scales','Compare resource and constraint structures under explicit boundaries. A difference must survive sampling error and aggregation-artifact controls.',scales)])
 
 def data_figure(key,title,record,rows,unit,summary):
@@ -77,7 +77,7 @@ def data_figure(key,title,record,rows,unit,summary):
       {''.join(chart)}</svg>
     <table class="sft-values"><caption>Public recorded aggregate values ({e(unit)})</caption>
       <thead><tr><th scope="col">Scope</th><th scope="col">Comparator</th><th scope="col">Value</th></tr></thead><tbody>{''.join(table)}</tbody></table>
-    <figcaption>{e(summary)} {e(record['claim_boundary'])} <a href="/evidence/{e(evidence)}/">Inspect evidence, method and source →</a></figcaption></figure>'''
+    <figcaption>{e(summary)} <a href="/evidence/{e(evidence)}/">Inspect evidence, method, scope and source →</a></figcaption></figure>'''
 
 def exact(pattern,source):
     match=re.search(pattern,source)
@@ -97,10 +97,11 @@ def sft_atlas(records):
       data_figure('nyc','NYC Zone J · Held-out load prediction',n,[(f'{delay} · n={count}',[('M0',base),('M1',hist)]) for delay,count,base,hist in pairs],'MAE MW','Lower error is better. The direction changes at 24h. Spring also worsens in shorter-delay comparisons.'),
       data_figure('smartstar','Smart* · House-to-house transfer',u,[('A→B',[('State M0',m0),('History M1',m1),('Persistence',pers)])],'raw-unit MAE','Lower error is better. Reverse B→A selects persistence and ties; no reverse numeric results supplied in this public record.')])
     return '''<section class="sft-atlas methodology-registry" id="sft-atlas">
-      <div class="kicker">SFT-0.1 / VISUAL RESEARCH ATLAS</div><h2>Field, projections and empirical limits.</h2>
-      <p>Read the frozen candidate as a scientific question, not as validated theory. The conceptual diagrams use only the published initial specification. The quantitative figures render exact public catalogue aggregates, not raw measurements or private manuscript figures.</p>
+      <div class="kicker">SFT-0.1 / VISUAL RESEARCH ATLAS</div><h2>Field, projections and research results.</h2>
+      <p>The illustrations explain the frozen SFT-0.1 specification. The reported evidence figures present exact public catalogue aggregates, with their units and source records.</p>
+      <details class="sft-reading-key"><summary>Reading key and interpretation</summary><p>Conceptual illustrations carry no physical units or calibrated field. Exploratory quantitative figures reproduce catalogue aggregates. For each result, follow the evidence link for its method, comparison, claim boundary and review status.</p></details>
       <nav class="sft-jump" aria-label="SFT figure navigation"><a href="#sft-field">Constraint field</a><a href="#sft-path">History / H1</a><a href="#sft-projection">Projection / H2</a><a href="#sft-scale">Scale / H3</a><a href="#sft-observations">Reported observations</a></nav>
       <div class="sft-grid">'''+conceptual_figures()+'''</div>
-      <h2 id="sft-observations">Reported observations, not theoretical validation.</h2>
-      <p>These independent scales and units are deliberately not combined. The related formal RETURN result concerns scoped logical verification and is not a measurement of physical friction.</p>
+      <h2 id="sft-observations">Reported observations.</h2>
+      <p>Each plot retains its own units and comparison. The linked formal RETURN record describes logical verification separately.</p>
       <div class="sft-grid">'''+empirical+'''</div></section>'''

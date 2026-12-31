@@ -58,6 +58,9 @@ def panel(k,title,desc,body,aside):
     return f'<main><section class="section detail-page"><div class="shell"><div class="route-back"><a href="/program/">← Research program</a><a href="/archive/">Research archive</a></div><div class="dossier-grid"><article class="dossier-main record-detail"><header class="content-head"><div class="kicker">{E(k)}</div><h1>{E(title)}</h1><p>{E(desc)}</p></header>{body}</article><aside class="dossier-aside" id="record-passport"><div class="reader-passport corner"><div class="passport-mast"><span class="mono">REALITY PASSPORT</span><span class="passport-dot"></span></div>{aside}</div></aside></div></div></section></main>'
 def facts(items):
     return '<dl>'+''.join(f'<dt>{E(k)}</dt><dd>{E(v)}</dd>' for k,v in items if v is not None and v != '')+'</dl>'
+EVIDENCE_DISPLAY_TITLES={'PTE-EXPLORATORY-001':'Compute path accounting','NYC-LOAD-THERMAL-HISTORY-20261226':'NYC Zone J load prediction','UMASS-SMARTSTAR-TRANSFER-20261226':'Smart* cross-house transfer'}
+def evidence_title(record):
+    return record.get('title') or EVIDENCE_DISPLAY_TITLES.get(record['id'],record['id'].replace('-',' ').title())
 def card(k,title,summary,url,status=None):
     return f'<article class="research-card corner"><div class="card-top"><span class="mono muted">{E(k)}</span>{tags(status) if status else ""}</div><div class="card-body"><h3>{E(title)}</h3><p>{E(summary)}</p></div>{link(url,"Open record →","card-link")}</article>'
 def grid(items): return '<div class="record-grid">'+''.join(items)+'</div>'
@@ -277,7 +280,7 @@ class Builder:
         """Native public-source context, not an evaluation or a claim of authority."""
         route=unquote(route)
         title='The public research record'
-        boundary='Repository presence, institutional registration, publication, evidence and empirical adjudication are distinct. Each document and result retains its own disclosed provenance, source version and claim boundary.'
+        boundary='Explore the source, version, registration and evidence records.'
         local_links=[]
         record=None
         for prefix,collection in (('/objects/',self.objects),('/evidence/',self.evidence),('/publications/',self.outputs),('/public-documents/',self.public_docs)):
@@ -302,17 +305,17 @@ class Builder:
             if path in self.files:
                 file=self.files[path]
                 title=file['title']
-                boundary='Exact public source bytes · SHA-256 '+file['sha256']+'. The record does not confer empirical validation or operational authority.'
+                boundary='Exact public source bytes · SHA-256 '+file['sha256']+'.'
                 local_links.append(link(document_url(path),'Original public document ↗'))
         elif route.startswith('/references/'):
             ref=self.sources.get(route.removeprefix('/references/').strip('/'))
             if ref:
                 title=ref['path']
-                boundary='Immutable source reference · pinned commit '+ref['commit']+'. The local build does not substitute newer source bytes.'
+                boundary='Immutable source reference · pinned commit '+ref['commit']+'.'
                 local_links.append(external(ref['url'],'Exact cited source repository'))
         elif route.startswith('/hypotheses/'):
             title='Falsification and evidence linkage'
-            boundary='The registry lists states, falsifiers and supporting/contradictory links. A contextual result is not automatically formal adjudication of a registered hypothesis.'
+            boundary='The registry links states, falsifiers, supporting and contradictory evidence.'
             if '00_REGISTRY/HYPOTHESIS_LEDGER.csv' in self.files:
                 local_links.append(link(source_url('00_REGISTRY/HYPOTHESIS_LEDGER.csv'),'Exact hypothesis ledger →'))
             local_links.append(link('/evidence/','Related public evidence →'))
@@ -327,7 +330,7 @@ class Builder:
         context='<details open><summary>Record context</summary><h3>'+E(title)+'</h3><p>'+E(boundary)+'</p></details>'
         if local_links:
             context+='<details open><summary>'+str(len(local_links))+' linked records &amp; sources</summary><div class="drawer-links">'+''.join(local_links)+'</div></details>'
-        return '<aside class="source-context-panel" id="source-context-panel" role="dialog" aria-modal="false" aria-labelledby="source-context-title" hidden><div class="source-drawer-heading"><span class="mono">Research / public record</span><button type="button" id="source-context-close" aria-label="Close source context">×</button></div><h2 id="source-context-title" tabindex="-1">Source context and measurement limits</h2><p>Public sources are retained with identity, version and limitations. No private Method Lab evidence, scientific promotion or institutional authority is inferred.</p>'+context+'<details open><summary>Public catalogue · '+E(self.cat['as_of'])+'</summary><dl class="drawer-counts">'+''.join('<dt>'+E(label)+'</dt><dd>'+str(n)+'</dd>' for n,label in counts)+'</dl></details><details open><summary>Inspect public sources</summary><div class="drawer-links">'+''.join(globals_)+'</div></details></aside>'
+        return '<aside class="source-context-panel" id="source-context-panel" role="dialog" aria-modal="false" aria-labelledby="source-context-title" hidden><div class="source-drawer-heading"><span class="mono">Research / public record</span><button type="button" id="source-context-close" aria-label="Close source context">×</button></div><h2 id="source-context-title" tabindex="-1">Source context</h2><p>Inspect the source identity, version, provenance and claim scope.</p>'+context+'<details open><summary>Public catalogue · '+E(self.cat['as_of'])+'</summary><dl class="drawer-counts">'+''.join('<dt>'+E(label)+'</dt><dd>'+str(n)+'</dd>' for n,label in counts)+'</dl></details><details open><summary>Inspect public sources</summary><div class="drawer-links">'+''.join(globals_)+'</div></details></aside>'
     def shortcuts(self,route,body):
         # Each pictogram opens a real destination; no placeholder controls.
         context='#reader-passport' if route=='/publications/reality-chain/' else ('#record-passport' if 'id="record-passport"' in body else '/citation/')
@@ -365,7 +368,7 @@ class Builder:
     def authorized_version_history(self,oid):
         versions=self.versions.get(oid,[])
         if not versions:return ''
-        output='<section class="methodology-registry authorized-version-history" id="authorized-versions"><h2>Authorized public versions</h2><p>Institutional authorization is distinct from scientific validity. The most recently authorized public version is shown first; previous bytes, negative and inconclusive findings are retained.</p>'
+        output='<section class="methodology-registry authorized-version-history" id="authorized-versions"><h2>Authorized public versions</h2><p>Latest authorized public version first. Browse previous versions and their findings, including negative and inconclusive results.</p>'
         for index,(directory,manifest,receipt) in enumerate(reversed(versions)):
             o=manifest['object'];exp=o.get('experiment')
             output+='<details'+(' open' if index==0 else '')+'><summary>'+E(o['version'])+' · '+E(receipt['authorizedAt'])+' · '+E(o['state'])+'</summary>'
@@ -417,13 +420,13 @@ class Builder:
             published=[d for d in self.public_docs.values() if oid in d.get('related_research_objects',[])]
             if published: body+='<h2>Public research documents</h2>'+detail_links([link(public_doc_url(d['id']),d['title']+' →') for d in published])
             if local_files: body+='<h2>Public package documents</h2>'+detail_links([link(source_url(p),self.files[p]['title']+' →') for p in local_files])
-            body+='<h2>Related evidence</h2><p class="muted">Contextual records only. A related record is not necessarily an adjudication of a frozen hypothesis.</p>'+(self.result_links(evid) if evid else '<p>No related evidence record is currently linked in this public catalogue.</p>')
+            body+='<h2>Related evidence</h2>'+(self.result_links(evid) if evid else '<p>No related evidence record is currently linked in this public catalogue.</p>')
             body+='<h2>Editorial outputs</h2>'+detail_links([link(output_url(x['id']),x['topic']+' →') for x in out])
             if oid in dates: body+=link('/hypotheses/#'+oid,'Inspect hypotheses →','btn paper')
-            aside=facts([('Object',oid),('Scientific state',state(o['scientific_state'])),('Source version',o.get('source_version')),('Catalogue',self.cat['catalogue_id']),('Published scope','Publicly attributable record; not the private Method Lab ledger')])+link('/data/public-research-catalogue.json','Exact catalogue JSON ↗')
-            self.page(object_url(oid),o['title'],panel('Research object',o['title'],o['claim_boundary'],body,aside),o['claim_boundary'])
+            aside=facts([('Object',oid),('Scientific state',state(o['scientific_state'])),('Source version',o.get('source_version')),('Catalogue',self.cat['catalogue_id']),('Published scope','Public research catalogue')])+link('/data/public-research-catalogue.json','Exact catalogue JSON ↗')
+            self.page(object_url(oid),o['title'],panel('Research object',o['title'],o.get('source_version') or state(o['scientific_state']),body,aside),o['claim_boundary'])
         timeline='<div class="timeline-list">'+''.join(f'<a class="timeline-row" href="{object_url(oid)}"><span class="timeline-date">{E(date if date!="9999" else "Date not recorded")}</span><span class="timeline-node"></span><span class="timeline-body"><span class="mono muted">{E(oid)}</span><h3>{E(o["title"])}</h3><small>{E(o.get("source_version") or "Catalogue record")}</small></span>{tags(o["scientific_state"])}<span class="timeline-arrow">→</span></a>' for date,oid,o in sorted(rows))+'</div>'
-        self.page('/program/','Research program',content('Research program / chronology','Research, through time.','Dates indicate registry or source-evidence records, not universal start or completion dates. Undated catalogue records are explicitly labeled.',timeline+link('/data/public-research-catalogue.json','Machine-readable catalogue ↗','btn paper')))
+        self.page('/program/','Research program',content('Research program / chronology','Research, through time.','Chronology follows registry dates and dated evidence. Records without a date are identified.',timeline+link('/data/public-research-catalogue.json','Machine-readable catalogue ↗','btn paper')))
     def publications(self):
         groups={}
         for pid,o in self.outputs.items():
@@ -434,33 +437,33 @@ class Builder:
             if o.get('doi'): body+=external('https://doi.org/'+o['doi'],'DOI record '+o['doi'])
             if pid=='SFI-PORTFOLIO-01':body+=link('/publications/reality-chain/','Read full article →','btn gold')
             body+='<h2>Research objects</h2>'+self.object_links(o['depends_on_research_objects'])
-            body+='<h2>Related results</h2><p>'+E(o.get('evidence_relationship','Related records are not direct manuscript adjudication.'))+'</p>'+self.result_links(o['related_evidence_ids'])
-            aside=facts([('Editorial identifier',pid),('Record type','Editorial portfolio; not a new Method Lab object'),('State',state(state_label)),('Catalogue',self.cat['catalogue_id'])])
-            self.page(output_url(pid),o['topic'],panel('Editorial record',o['topic'],o['next_scientific_gate'],body,aside))
+            body+='<h2>Related results</h2><p>'+E(o.get('evidence_relationship','Explore related research results.'))+'</p>'+self.result_links(o['related_evidence_ids'])
+            aside=facts([('Editorial identifier',pid),('Record type','Editorial portfolio'),('State',state(state_label)),('Catalogue',self.cat['catalogue_id'])])
+            self.page(output_url(pid),o['topic'],panel('Editorial record',o['topic'],state(state_label),body,aside))
         feature='<div class="home-feature"><div><span class="mono muted">FEATURED WORKING PAPER · 16 NOV 2026</span><h3>Institutional Reality as a Correctible Evidence Chain</h3><p>Read the article with its contextual Reality Passport and exact repository PDF.</p></div>'+link('/publications/reality-chain/','Read article →','btn gold')+'</div>'
-        editorial_header='<div class="methodology-registry">'+sectionhead('External public writing','Published essays and public commentary',f'{len(self.essays)} verified titles. Not a complete publication census; separate from papers, conference contributions, evidence and future work.')+'<p>'+external(self.editorial['source_profile'],'Publisher profile')+' · '+link('/data/public-editorial-index.json','Machine-readable editorial index →')+'</p>'
+        editorial_header='<div class="methodology-registry">'+sectionhead('External public writing','Published essays and public commentary',f'{len(self.essays)} verified titles in the public essay index (minimum verified coverage).')+'<p>'+external(self.editorial['source_profile'],'Publisher profile')+' · '+link('/data/public-editorial-index.json','Machine-readable editorial index →')+'</p>'
         editorial_cards=[]
         for row in self.essays:
             editorial_cards.append('<article class="research-card corner"><div class="card-top"><span class="mono muted">'+E(row['date'])+'</span>'+tags('PUBLISHED_ESSAY')+'</div><div class="card-body"><h3>'+E(row['title'])+'</h3><p>'+E(row['publisher'])+'</p></div>'+external(row['url'],'Read original article')+'</article>')
         editorial_header+=grid(editorial_cards)+'</div>'
-        body=feature+editorial_header+''.join('<div class="methodology-registry">'+sectionhead('Editorial portfolio',k,'Editorial classification is distinct from empirical status or acceptance.')+grid(v)+'</div>' for k,v in groups.items())
-        if self.public_docs:body+='<div class="methodology-registry">'+sectionhead('Public document collection','Read deposited research documents.','Exact public renditions and their declared scientific scope.')+grid([card(d['id'],d['title'],d['claim_boundary'],public_doc_url(d['id']),d.get('document_class')) for d in self.public_docs.values()])+'</div>'
+        body=feature+editorial_header+''.join('<div class="methodology-registry">'+sectionhead('Editorial portfolio',k,'The entries retain their editorial state and research links.')+grid(v)+'</div>' for k,v in groups.items())
+        if self.public_docs:body+='<div class="methodology-registry">'+sectionhead('Public document collection','Read deposited research documents.','Exact public renditions and their declared scientific scope.')+grid([card(d['id'],d['title'],' · '.join(str(v) for v in (state(d.get('document_class')),d.get('date')) if v),public_doc_url(d['id']),d.get('document_class')) for d in self.public_docs.values()])+'</div>'
         body+='<div class="callout">Other citable objects: '+''.join('<p>'+external('https://doi.org/'+x['doi'],x['title'])+' · '+E(x['boundary'])+'</p>' for x in self.cat.get('other_citable_objects',[]))+'</div>'
-        self.page('/publications/','Publications',content('Publications and editorial portfolio','Read the research.','Distinct works, candidate manuscripts and prospective studies are not interchangeable. The public record preserves those distinctions.',body))
+        self.page('/publications/','Publications',content('Publications and editorial portfolio','Read the research.','Explore existing works, manuscript candidates, prospective studies and public documents.',body))
     def evidence_pages(self):
         cards=[]
         for eid,e in self.evidence.items():
-            title=e.get('title') or eid.replace('-',' ').title()
+            title=evidence_title(e)
             cards.append(card(eid,title,e['observed_or_derived_result'],evidence_url(eid),e['evidence_class']).replace('<article ','<article data-evidence-objects="'+E(' '.join(e['related_research_objects']))+'" '))
-            body=facts([('Date',e.get('date')),('Evidence class',state(e['evidence_class'])),('Dataset or input',e['dataset_or_input']),('Method and comparator',e['method_and_comparator']),('Observed or derived result',e['observed_or_derived_result']),('Claim boundary',e['claim_boundary']),('Review status',e.get('review_status')),('Execution / reproduction',e.get('execution'))])
+            body='<section class="evidence-method" aria-label="Method and interpretation"><h2>Method and interpretation</h2>'+facts([('Date',e.get('date')),('Dataset or input',e['dataset_or_input']),('Method and comparator',e['method_and_comparator']),('Claim boundary',e['claim_boundary']),('Execution / reproduction',e.get('execution'))])+'</section>'
             body+=self.registration(e)
             body+='<h2>Related research objects</h2>'+self.object_links(e['related_research_objects'])
             body+='<h2>Source records & analysis artifacts</h2>'+self.source_links(e['sources'])
             aside=facts([('Evidence ID',eid),('Catalogue',self.cat['catalogue_id']),('Evidence class',state(e['evidence_class'])),('Review',e.get('review_status'))])
             aside+=facts([(k.replace('_',' '),v) for k,v in e.get('receipt_integrity',{}).items()])
-            self.page(evidence_url(eid),eid,panel('Documentary & reproducibility record',eid,e['claim_boundary'],body,aside))
+            self.page(evidence_url(eid),eid,panel(state(e['evidence_class']),title,e['observed_or_derived_result'],body,aside))
         select='<div class="toolbar"><label for="evidence-object" class="mono muted">Research object</label><select id="evidence-object" aria-label="Filter evidence by research object"><option value="">All investigations</option>'+''.join('<option value="'+E(oid)+'">'+E(o['title'])+'</option>' for oid,o in self.objects.items())+'</select></div><p class="archive-status" id="evidence-status" aria-live="polite">'+str(len(cards))+' public evidence records</p>'
-        self.page('/evidence/','Evidence and evaluation',content('Evidence & evaluation','Examine the observed record.','Dataset identity, method, comparator, observed result, uncertainty and claim boundary are separated. Negative and inconclusive observations remain visible.',select+grid(cards)))
+        self.page('/evidence/','Evidence and evaluation',content('Evidence & evaluation','Examine the observed record.','Explore the results, including adverse and inconclusive findings, with datasets, methods, comparisons and source records.',select+grid(cards)))
     def hypotheses(self):
         groups={}
         for h in self.ledger:
@@ -474,7 +477,7 @@ class Builder:
             self.page(hyp_url(h['hypothesis_id']),h['hypothesis_id'],panel(kind,h['hypothesis_id'],h['statement'],body,aside))
         n=sum(len(v['Hypothesis']) for v in groups.values());cn=len(self.ledger)-n
         blank=sum(not h['evidence_for'] and not h['evidence_against'] for h in self.ledger)
-        body=f'<div class="hyp-summary"><div><strong>{n:02}</strong><span>Hypotheses</span></div><div><strong>{cn:02}</strong><span>Counter-hypotheses</span></div><div><strong>{len(self.ledger):02}</strong><span>Registry entries</span></div></div><div class="callout">Both evidence-for and evidence-against fields are empty in {blank} of {len(self.ledger)} ledger entries. Related public evidence is not automatically formal hypothesis adjudication.</div>'
+        body=f'<div class="hyp-summary"><div><strong>{n:02}</strong><span>Hypotheses</span></div><div><strong>{cn:02}</strong><span>Counter-hypotheses</span></div><div><strong>{len(self.ledger):02}</strong><span>Registry entries</span></div></div><div class="callout">Evidence links are recorded for {len(self.ledger)-blank} of {len(self.ledger)} registry entries; open a hypothesis for its current supporting and contradictory links.</div>'
         for k,items in groups.items():
             body+=f'<section class="hyp-group" id="{E(k)}"><header class="hyp-group-title"><div><span class="mono muted">{E(k)}</span><h3>{E(k)}</h3></div></header><div class="hyp-compare">'
             for kind,entries in items.items():
@@ -483,7 +486,7 @@ class Builder:
                     body+=f'<article class="hyp-entry"><div class="hyp-label"><span class="mono">{E(h["hypothesis_id"])}</span>{tags(h["status"])}</div><h4>{E(kind)}</h4><p class="hyp-statement">{E(h["statement"])}</p><div class="hyp-falsifier"><b>Falsification condition</b><p>{E(h["falsifier"])}</p></div><div class="hyp-evidence"><div><b>SUPPORTING RECORDS</b><span>{E(h["evidence_for"] or "No link entered in ledger")}</span></div><div><b>CONTRADICTORY RECORDS</b><span>{E(h["evidence_against"] or "No link entered in ledger")}</span></div></div>{link(hyp_url(h["hypothesis_id"]),"Open full record →","textlink")}</article>'
                 body+='</div>'
             body+='</div></section>'
-        self.page('/hypotheses/','Hypotheses and counter-hypotheses',content('Open hypothesis ledger','What would prove us wrong?','Every registry entry contains the documented falsifier, not an inferred measure of confidence.',body))
+        self.page('/hypotheses/','Hypotheses and counter-hypotheses',content('Open hypothesis ledger','What would prove us wrong?','Compare each research statement with its counter-hypothesis, falsifier and evidence links.',body))
     def public_document_pages(self):
         for did,d in self.public_docs.items():
             pairs=[('Public document ID',did),('Document class',state(d.get('document_class'))),('Language',d.get('language')),('Date',d.get('date')),('Claim boundary',d.get('claim_boundary'))]
@@ -498,7 +501,7 @@ class Builder:
                 else:body+=link(document_url(p),'Original document ↗','btn')
             for r in d.get('external_links',[]):
                 body+='<p>'+external(r['url'],r.get('label','External public record'))+'</p>'
-            self.page(public_doc_url(did),d['title'],panel('Public research document',d['title'],d.get('claim_boundary',''),body,facts(pairs)),d.get('claim_boundary',''))
+            self.page(public_doc_url(did),d['title'],panel('Public research document',d['title'],state(d.get('document_class')),body,facts(pairs[:-1])),d.get('claim_boundary',''))
             self.archive.append({'title':d['title'],'path':did,'repository':'Public research documents','url':public_doc_url(did),'text':json.dumps(d,ensure_ascii=False)})
     def archive_pages(self):
         # Create a readable internal source page for each exact public local document.
@@ -529,18 +532,20 @@ class Builder:
             self.archive.append({'title':row['title'],'path':row['id'],'repository':'Published essays','url':row['url'],'text':json.dumps(row,ensure_ascii=False)})
         self.json('data/archive-index.json',self.archive)
         rows=''.join(f'<article class="archive-card" data-archive-index="{i}"><div class="mono muted">{E(x["repository"])}</div><h3>{link(x["url"],x["title"]+" →")}</h3><p class="archival-caption">{E(x["path"])}</p></article>' for i,x in enumerate(self.archive))
-        self.page('/archive/','Source archive',content('Research library','Source archive.','Search full public source text, exact paths, scientific identifiers, acronym aliases, datasets and analyses. No private ledger is indexed.','<div class="toolbar"><input class="input" id="archive-query" type="search" placeholder="Search title, acronym, dataset, path or source text" aria-label="Search source archive"><select id="archive-kind" aria-label="Source type"><option value="">All records</option>'+''.join(f'<option>{E(x)}</option>' for x in sorted({r['repository'] for r in self.archive}))+'</select></div><p id="archive-status" class="archive-status" aria-live="polite">'+str(len(self.archive))+' public records</p><div id="archive-list">'+rows+'</div>'))
+        self.page('/archive/','Source archive',content('Research library','Source archive.','Search public source text, exact paths, scientific identifiers, acronym aliases, datasets and analyses.','<div class="toolbar"><input class="input" id="archive-query" type="search" placeholder="Search title, acronym, dataset, path or source text" aria-label="Search source archive"><select id="archive-kind" aria-label="Source type"><option value="">All records</option>'+''.join(f'<option>{E(x)}</option>' for x in sorted({r['repository'] for r in self.archive}))+'</select></div><p id="archive-status" class="archive-status" aria-live="polite">'+str(len(self.archive))+' public records</p><div id="archive-list">'+rows+'</div>'))
     def pages(self):
         home=self.fragment('home')
-        nums=[(len(self.objects),'Public research lines & objects','Public catalogue + authorized package identities'),(len(self.outputs),'Editorial portfolio entries','Existing, candidate and future; not publication count'),(len(self.ledger),'Hypothesis ledger entries','Includes counter-hypotheses'),(len(self.evidence),'Public evidence records','Results, methods & limitations')]
+        nums=[(len(self.objects),'Public research lines & objects','Public catalogue + authorized package identities'),(len(self.outputs),'Editorial portfolio entries','Existing, candidate and future entries'),(len(self.ledger),'Hypothesis ledger entries','Includes counter-hypotheses'),(len(self.evidence),'Public evidence records','Results, methods & sources')]
         stats='<section class="stats" id="public-record" aria-label="Public catalogue counts"><div class="shell stat-grid">'+''.join(f'<div class="stat"><strong>{n:02}</strong><small>{E(a)}</small><span>{E(b)}</span></div>' for n,a,b in nums)+'</div></section>'
         if '<!--PUBLIC_CATALOGUE_STATS-->' not in home: raise ValueError('Missing public catalogue insertion marker')
         home=home.replace('<!--PUBLIC_CATALOGUE_STATS-->',stats)
+        highlight_cards=[card(e['id'],evidence_title(e),e['observed_or_derived_result'],evidence_url(e['id']),e['evidence_class']) for eid in EVIDENCE_DISPLAY_TITLES if (e:=self.evidence.get(eid))]
+        highlights='<section class="methodology-registry" id="recent-results">'+sectionhead('Selected research results','Follow the findings.','Recorded comparisons across compute paths, electricity load and household environments.')+grid(highlight_cards)+link('/evidence/','Browse all evidence →','btn paper')+'</section>' if highlight_cards else ''
+        home=home.replace('<!--HOME_EVIDENCE_HIGHLIGHTS-->',highlights)
         home=re.sub(r'<div class="snapshot">.*?</div></div>','<div class="snapshot"><div class="shell"><span>PUBLIC RESEARCH CATALOGUE · '+E(self.cat['as_of'])+'</span><span>'+link('/data/public-research-catalogue.json','Canonical record ↗')+' · '+link('/data/authorized-publication-index.json','Authorized versions ↗')+'</span></div></div>',home,count=1,flags=re.S)
         home=home.replace("The Institute's public research compendium","The public research compendium of SFI Method Lab")
         self.page('/','Research Hub',home,'Public scholarly record of System Friction Institute Method Lab.')
         methodology=self.fragment('methodology')
-        methodology=re.sub(r'<div class="research-note">.*?</div>','<div class="research-note"><b>Current research boundary.</b> The catalogue distinguishes documented observations, retrospective outcomes, scoped engineering checks, and prospective hypotheses. Compare each record with its own source and claim boundary. A repository or DOI is not evidence of scientific validation.</div>',methodology,count=1,flags=re.S)
         self.page('/methodology/','Research methodology',methodology)
         self.page('/citation/','Citation and research governance',self.fragment('citation'))
         self.page('/agents/','Research and AI access',self.fragment('agents'))
